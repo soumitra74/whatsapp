@@ -1,7 +1,11 @@
-# Registry of chat groups. Keys should match data/raw/<chat_id>/ folder names.
-# `label` is what gets injected into style prompts (group-aware conditioning).
+# Registry of chat groups. Keys must match data/raw/<chat_id>/ folder names.
+# Multiple exports can live under one chat_id as subfolders; they share this label.
 #
-# Example:
+# Example layout:
+#   data/raw/work-team/export-a/_chat.txt
+#   data/raw/work-team/export-b/_chat.txt
+#
+# Example config:
 #   chats:
 #     work-team:
 #       label: "Work team"

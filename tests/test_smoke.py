@@ -13,7 +13,7 @@ from whatsapp_llm.common.errors import NotImplementedStageError
 from whatsapp_llm.common.paths import Paths
 from whatsapp_llm.common.types import Message
 from whatsapp_llm.infer import generate
-from whatsapp_llm.ingest import parse_export
+from whatsapp_llm.ingest import discover_chat_exports, parse_export
 from whatsapp_llm.prepare import format_conditioned_prompt, to_chunks, to_sft_examples
 from whatsapp_llm.prepare.prompting import resolve_chat_label
 from whatsapp_llm.rag import Embedder, VectorStore
@@ -70,6 +70,27 @@ def test_format_conditioned_prompt_includes_chat_label():
     assert "Chat: Work team" in prompt
     assert "Can we ship Friday?" in prompt
     assert "Alice: status?" in prompt
+
+
+def test_discover_chat_exports_finds_nested_chat_files(tmp_path: Path):
+    chat_dir = tmp_path / "work-team"
+    (chat_dir / "export-a").mkdir(parents=True)
+    (chat_dir / "export-b").mkdir(parents=True)
+    a = chat_dir / "export-a" / "_chat.txt"
+    b = chat_dir / "export-b" / "_chat.txt"
+    a.write_text("a", encoding="utf-8")
+    b.write_text("b", encoding="utf-8")
+
+    found = discover_chat_exports(chat_dir)
+    assert found == sorted([a, b])
+
+
+def test_discover_chat_exports_accepts_direct_chat_file(tmp_path: Path):
+    chat_dir = tmp_path / "solo"
+    chat_dir.mkdir()
+    direct = chat_dir / "_chat.txt"
+    direct.write_text("solo", encoding="utf-8")
+    assert discover_chat_exports(chat_dir) == [direct]
 
 
 def test_stubs_raise_not_implemented():

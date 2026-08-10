@@ -64,10 +64,11 @@ Multimodal later attaches optional `media_path` (and type) on `Message` without 
 
 Style can differ by WhatsApp group. The project uses **one LoRA** with **prompt conditioning**:
 
-1. Each export lives under `data/raw/<chat_id>/`; `Message.chat_id` is that folder name.
-2. `configs/chats.yaml` maps `chat_id` → human `label` (e.g. `work-team` → `Work team`).
-3. SFT prompts and inference prompts are built with `prepare.prompting.format_conditioned_prompt`, injecting `Chat: {chat_label}`.
-4. `SFTExample.metadata["chat_id"]` and `Chunk.metadata["chat_id"]` keep group identity for splits, eval, and RAG filters.
+1. Each group is `data/raw/<chat_id>/`; `Message.chat_id` is that **top-level** folder name.
+2. Multiple WhatsApp exports for the same group live in **subfolders** under that chat_id (e.g. `data/raw/work-team/export-a/_chat.txt`). Ingest discovers all nested `_chat.txt` files; per-export identity goes in metadata (`export_id`), not a separate style label.
+3. `configs/chats.yaml` maps `chat_id` → human `label` (e.g. `work-team` → `Work team`).
+4. SFT prompts and inference prompts are built with `prepare.prompting.format_conditioned_prompt`, injecting `Chat: {chat_label}`.
+5. `SFTExample.metadata["chat_id"]` and `Chunk.metadata["chat_id"]` keep group identity for splits, eval, and RAG filters.
 
 At inference, pass the active `chat_id` into `infer.generate` so the same label appears in the prompt; prefer RAG results filtered to that chat.
 
@@ -83,7 +84,7 @@ At inference, pass the active `chat_id` into `infer.generate` so the same label 
 
 | Module | Responsibility | Stub surface |
 |--------|----------------|--------------|
-| `ingest` | Parse WhatsApp `_chat.txt` / zip text | `parse_export(path) → list[Message]` |
+| `ingest` | Discover nested `_chat.txt` under a chat_id; parse → messages | `discover_chat_exports()`, `parse_export()` (parse still stubbed) |
 | `prepare` | Build SFT pairs + RAG chunks | `to_sft_examples()`, `to_chunks()` |
 | `train` | Fine-tune with LoRA/QLoRA | `train(config)` — `NotImplementedError` |
 | `rag` | Embeddings + vector store | Protocols: `Embedder`, `VectorStore` (upsert/search); no concrete backend |
@@ -101,7 +102,9 @@ Scripts (`ingest.py`, `prepare_sft.py`, `prepare_rag.py`, `train.py`, `search.py
 
 | Path | Contents |
 |------|----------|
-| `data/raw/<chat_name>/` | WhatsApp export as-is |
+| `data/raw/<chat_id>/` | One WhatsApp group (style conditioning key) |
+| `data/raw/<chat_id>/<export_id>/_chat.txt` | One export snapshot (multiple allowed per group) |
+| `data/raw/<chat_id>/_chat.txt` | Optional single-export shortcut |
 | `data/processed/messages.jsonl` | Normalized messages |
 | `data/processed/sft/*.jsonl` | Style SFT examples |
 | `data/processed/chunks/*.jsonl` | RAG chunks |

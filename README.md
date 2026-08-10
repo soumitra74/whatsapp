@@ -33,9 +33,17 @@ Requires Python 3.10+.
 ## WhatsApp exports
 
 1. In WhatsApp: export chat (without media for text-only).
-2. Unzip / copy into `data/raw/<chat_id>/` (folder name = `chat_id`, e.g. `work-team`).
+2. Put each group under `data/raw/<chat_id>/`. Multiple exports for the same group go in **subfolders**:
+
+```text
+data/raw/work-team/
+  export-2024/_chat.txt
+  export-2025/_chat.txt
+```
+
+   A single `_chat.txt` directly under `work-team/` is also fine.
 3. List your display names under `me` in `configs/speakers.yaml`.
-4. Register a human `label` for each group in `configs/chats.yaml` (used for group-aware style prompts).
+4. Register a human `label` for each **chat_id** (top-level folder) in `configs/chats.yaml`.
 
 ## Group-aware style
 
