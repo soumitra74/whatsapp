@@ -38,7 +38,7 @@ def test_load_config_reads_default_yaml():
 def test_load_speakers():
     speakers = load_speakers(ROOT / "configs" / "speakers.yaml")
     assert "me" in speakers
-    assert speakers["me"] == []
+    assert "Soumitra Ghosh" in speakers["me"]
 
 
 def test_load_chats_registry():
