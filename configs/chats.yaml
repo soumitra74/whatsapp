@@ -1,15 +1,8 @@
 # Registry of chat groups. Keys must match data/raw/<chat_id>/ folder names.
-# Multiple exports can live under one chat_id as subfolders; they share this label.
-#
-# Example layout:
-#   data/raw/work-team/export-a/_chat.txt
-#   data/raw/work-team/export-b/_chat.txt
-#
-# Example config:
-#   chats:
-#     work-team:
-#       label: "Work team"
-#     college-friends:
-#       label: "College friends"
+# Only registered chats are used for style conditioning / pipelines.
+# knio is present under data/raw/ but skipped for now.
 
-chats: {}
+chats:
+  buddies:
+    label: "Buddies"
+    # exports: buddies/vs92, buddies/ndp
