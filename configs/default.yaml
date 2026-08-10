@@ -35,6 +35,7 @@ train:
 style:
   conditioning: prompt
   # Placeholders: {chat_label}, {context}, {user_message}
+  # context_turns comes from .env: SFT_CONTEXT_TURNS
   prompt_template: |
     Chat: {chat_label}
     Respond as me in this chat's style.

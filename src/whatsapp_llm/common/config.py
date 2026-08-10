@@ -60,8 +60,11 @@ def _apply_env_overrides(data: dict[str, Any]) -> dict[str, Any]:
         "PREPROCESS_MAX_MESSAGE_LINES",
         default=6,
     )
+    style = dict(data.get("style") or {})
+    style["context_turns"] = _env_int("SFT_CONTEXT_TURNS", default=8)
     data = dict(data)
     data["preprocess"] = preprocess
+    data["style"] = style
     return data
 
 

@@ -5,4 +5,5 @@
 chats:
   buddies:
     label: "Buddies"
-    # exports: buddies/vs92, buddies/ndp
+    # exports: gaonwallon-2019, jackson-javelins, ndp-2017, ndp-2019,
+    #          ndp-2019-2, vs92, vs92-2018, vs92-2020

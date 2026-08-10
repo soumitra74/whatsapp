@@ -20,6 +20,14 @@ _SYSTEM_PATTERNS = [
     re.compile(r"security code changed", re.I),
 ]
 
+_MEDIA_OMITTED = re.compile(
+    r"<?\s*(?:image|video|audio|sticker|gif|document|contact|location)\s+omitted\s*>?",
+    re.I,
+)
+_DELETED = re.compile(r"^this message was deleted\.?$", re.I)
+_WAITING = re.compile(r"^waiting for this message", re.I)
+_ICON_CHANGE = re.compile(r"changed this group's icon", re.I)
+
 
 def is_english_enough(text: str) -> bool:
     """Return False if text contains Hindi/Bengali script characters."""
@@ -42,6 +50,18 @@ def is_system_message(text: str) -> bool:
     return any(p.search(cleaned) for p in _SYSTEM_PATTERNS)
 
 
+def is_media_placeholder(text: str) -> bool:
+    """True for WhatsApp media-omitted stubs and similar non-text placeholders."""
+    cleaned = text.replace("\u200e", "").replace("\u200f", "").strip()
+    if _MEDIA_OMITTED.search(cleaned):
+        return True
+    if _ICON_CHANGE.search(cleaned):
+        return True
+    if _DELETED.match(cleaned) or _WAITING.match(cleaned):
+        return True
+    return False
+
+
 def filter_messages(
     messages: list[Message],
     *,
@@ -56,7 +76,7 @@ def filter_messages(
         text = msg.text.strip()
         if not text:
             continue
-        if is_system_message(text):
+        if is_system_message(text) or is_media_placeholder(text):
             continue
         if drop_non_english and not is_english_enough(text):
             continue

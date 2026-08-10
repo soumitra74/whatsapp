@@ -14,7 +14,7 @@ from whatsapp_llm.common.paths import Paths
 from whatsapp_llm.common.types import Message
 from whatsapp_llm.infer import generate
 from whatsapp_llm.ingest import discover_chat_exports
-from whatsapp_llm.prepare import format_conditioned_prompt, to_chunks, to_sft_examples
+from whatsapp_llm.prepare import format_conditioned_prompt, to_chunks
 from whatsapp_llm.prepare.prompting import resolve_chat_label
 from whatsapp_llm.rag import Embedder, VectorStore
 from whatsapp_llm.train import train
@@ -36,6 +36,7 @@ def test_load_config_reads_default_yaml():
     assert cfg["preprocess"]["drop_non_english"] is True
     assert cfg["preprocess"]["skip_large_messages"] is True
     assert cfg["preprocess"]["max_message_chars"] == 500
+    assert cfg["style"]["context_turns"] == 8
 
 
 def test_load_speakers():
@@ -97,8 +98,6 @@ def test_discover_chat_exports_accepts_direct_chat_file(tmp_path: Path):
 
 
 def test_stubs_raise_not_implemented():
-    with pytest.raises(NotImplementedStageError):
-        to_sft_examples([])
     with pytest.raises(NotImplementedStageError):
         to_chunks([])
     with pytest.raises(NotImplementedStageError):
