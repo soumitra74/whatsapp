@@ -16,6 +16,7 @@ class Message:
     speaker: str
     text: str
     media_path: str | None = None
+    export_id: str | None = None
 
 
 @dataclass(frozen=True)

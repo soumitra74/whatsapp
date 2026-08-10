@@ -13,7 +13,7 @@ from whatsapp_llm.common.errors import NotImplementedStageError
 from whatsapp_llm.common.paths import Paths
 from whatsapp_llm.common.types import Message
 from whatsapp_llm.infer import generate
-from whatsapp_llm.ingest import discover_chat_exports, parse_export
+from whatsapp_llm.ingest import discover_chat_exports
 from whatsapp_llm.prepare import format_conditioned_prompt, to_chunks, to_sft_examples
 from whatsapp_llm.prepare.prompting import resolve_chat_label
 from whatsapp_llm.rag import Embedder, VectorStore
@@ -97,8 +97,6 @@ def test_discover_chat_exports_accepts_direct_chat_file(tmp_path: Path):
 
 
 def test_stubs_raise_not_implemented():
-    with pytest.raises(NotImplementedError):
-        parse_export(ROOT / "data" / "raw")
     with pytest.raises(NotImplementedStageError):
         to_sft_examples([])
     with pytest.raises(NotImplementedStageError):
