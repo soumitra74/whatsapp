@@ -62,6 +62,8 @@ One LoRA, **prompt-conditioned** on chat. Training and inference prompts include
 | Ingest | `whatsapp_llm.ingest` | Parse export → messages |
 | Prepare | `whatsapp_llm.prepare` | SFT pairs + RAG chunks |
 | Train | `whatsapp_llm.train` | QLoRA on Colab (Gemma 3 4B) — see `docs/colab-training.md` |
+| RAG | `whatsapp_llm.rag` | Embed + vector store (interface only) |
+| Infer | `whatsapp_llm.infer` | Generate in your style |
 
 Base model: `unsloth/gemma-3-4b-it` in `configs/default.yaml`.
 
