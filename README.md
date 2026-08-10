@@ -4,7 +4,7 @@ Local project to (1) fine-tune an open LLM on your WhatsApp writing style and (2
 
 ## Status
 
-**Blank scaffold** — folders, configs, and typed stubs. Ingest, train, and RAG are not implemented yet.
+Ingest + SFT prepare work locally. **LoRA training needs a cloud NVIDIA GPU** (see [Colab guide](docs/colab-training.md)). Local UHD 630 / GT 730 are not usable for Gemma 3 4B QLoRA.
 
 ## Layout
 
@@ -61,11 +61,16 @@ One LoRA, **prompt-conditioned** on chat. Training and inference prompts include
 |-------|--------|---------|
 | Ingest | `whatsapp_llm.ingest` | Parse export → messages |
 | Prepare | `whatsapp_llm.prepare` | SFT pairs + RAG chunks |
-| Train | `whatsapp_llm.train` | LoRA/QLoRA style fine-tune |
-| RAG | `whatsapp_llm.rag` | Embed + vector store (interface only) |
-| Infer | `whatsapp_llm.infer` | Generate in your style |
+| Train | `whatsapp_llm.train` | QLoRA on Colab (Gemma 3 4B) — see `docs/colab-training.md` |
 
-Base model and vector store are config placeholders (`TBD` in `configs/default.yaml`).
+Base model: `unsloth/gemma-3-4b-it` in `configs/default.yaml`.
+
+## Colab training
+
+1. Read **[docs/colab-training.md](docs/colab-training.md)**
+2. Upload **[notebooks/colab_train_gemma3_lora.ipynb](notebooks/colab_train_gemma3_lora.ipynb)** to Colab (T4 GPU)
+3. Upload `data/processed/sft/style.jsonl`
+4. Download adapters into `outputs/style-lora/`
 
 ## Design
 

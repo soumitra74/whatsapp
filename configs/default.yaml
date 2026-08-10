@@ -12,22 +12,21 @@ paths:
   chunks: data/processed/chunks
 
 model:
-  # Hugging Face model id or local path — pick later
-  base_model_id: TBD
+  # Train on Colab with Unsloth; local GPUs are not sufficient.
+  base_model_id: unsloth/gemma-3-4b-it
   revision: null
   trust_remote_code: false
 
 train:
-  method: lora  # or qlora
+  method: qlora
   output_dir: outputs/style-lora
-  # Hyperparams left as placeholders
-  num_train_epochs: null
-  per_device_train_batch_size: null
-  learning_rate: null
+  num_train_epochs: 1
+  per_device_train_batch_size: 2
+  learning_rate: 0.0002
   lora:
-    r: null
-    alpha: null
-    dropout: null
+    r: 16
+    alpha: 16
+    dropout: 0
     target_modules: null
 
 # Group-aware style: one LoRA, conditioned on chat label in the prompt.

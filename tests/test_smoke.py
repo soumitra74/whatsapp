@@ -29,7 +29,7 @@ def test_package_version():
 def test_load_config_reads_default_yaml():
     cfg = load_config(ROOT / "configs" / "default.yaml")
     assert "model" in cfg
-    assert cfg["model"]["base_model_id"] == "TBD"
+    assert cfg["model"]["base_model_id"] == "unsloth/gemma-3-4b-it"
     assert cfg["rag"]["vector_store"]["backend"] == "TBD"
     assert cfg["style"]["conditioning"] == "prompt"
     assert "{chat_label}" in cfg["style"]["prompt_template"]
