@@ -33,6 +33,9 @@ def test_load_config_reads_default_yaml():
     assert cfg["rag"]["vector_store"]["backend"] == "TBD"
     assert cfg["style"]["conditioning"] == "prompt"
     assert "{chat_label}" in cfg["style"]["prompt_template"]
+    assert cfg["preprocess"]["drop_non_english"] is True
+    assert cfg["preprocess"]["skip_large_messages"] is True
+    assert cfg["preprocess"]["max_message_chars"] == 500
 
 
 def test_load_speakers():

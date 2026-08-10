@@ -43,6 +43,21 @@ style:
 
     {user_message}
 
+# Text filters applied during ingest/prepare (before SFT and RAG).
+preprocess:
+  # Keep English-only text; drop Hindi/Bengali (and other non-Latin scripts).
+  language: en
+  drop_non_english: true
+  # Parser must join WhatsApp continuation lines into one Message.
+  multiline_messages: true
+  # Ground rule: skip large text replies for style training (jokes/dumps).
+  # Short multi-line replies may be kept; heuristics can stay simple.
+  skip_large_messages: true
+  max_message_chars: 500
+  max_message_lines: 6
+  # Optional: do not over-invest in joke classifiers beyond size limits.
+  skip_jokes: true
+
 rag:
   embedder:
     # e.g. sentence-transformers model id — pick later

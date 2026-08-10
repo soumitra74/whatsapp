@@ -111,6 +111,14 @@ Scripts (`ingest.py`, `prepare_sft.py`, `prepare_rag.py`, `train.py`, `search.py
 
 Never commit chat content. Ignore everything under `data/raw/` and `data/processed/` except `.gitkeep` files that preserve the directory tree.
 
+## Preprocessing rules (ingest / prepare)
+
+Applied when turning raw exports into training/RAG text:
+
+1. **English only** — Drop messages that are Hindi, Bengali, or otherwise non-English. Do not keep non-English content for style SFT.
+2. **Multi-line messages** — WhatsApp exports often continue a message on following lines without a new timestamp/speaker prefix. The parser must merge those continuation lines into a single `Message`. Short multi-line replies may be kept.
+3. **Skip large text for training** — Ground rule: drop long/large replies (joke dumps, pasted articles, etc.) from style SFT. Use simple size limits (`preprocess.max_message_chars`, `preprocess.max_message_lines`); do not invest heavily in joke classifiers.
+
 ## Blank scaffold deliverables (this phase)
 
 - Folder tree as above
