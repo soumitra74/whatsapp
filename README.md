@@ -72,9 +72,9 @@ Base model: `unsloth/gemma-3-4b-it` in `configs/default.yaml`.
 ## Colab training
 
 1. Read **[docs/colab-training.md](docs/colab-training.md)**
-2. Upload **[notebooks/colab_train_gemma3_lora.ipynb](notebooks/colab_train_gemma3_lora.ipynb)** to Colab (T4 GPU)
-3. Upload `data/processed/sft/style.jsonl`
-4. Download adapters into `outputs/style-lora/`
+2. Train: upload **[notebooks/colab_train_gemma3_lora.ipynb](notebooks/colab_train_gemma3_lora.ipynb)** (T4 GPU) + `style.jsonl`
+3. Download adapters into `outputs/style-lora/`
+4. Infer: upload **[notebooks/colab_infer_style_lora.ipynb](notebooks/colab_infer_style_lora.ipynb)** + zip of `outputs/style-lora/`
 
 ## Evals
 

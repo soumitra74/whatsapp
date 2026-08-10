@@ -43,7 +43,7 @@ Your local GPUs (UHD 630 / GT 730) cannot train this. Use Colab’s free **T4** 
 ## After Colab
 
 1. Unzip adapters under `outputs/style-lora/` in this project  
-2. Infer later via a small script / Unsloth / Ollama export (optional)  
+2. Smoke-test generation with **[notebooks/colab_infer_style_lora.ipynb](../notebooks/colab_infer_style_lora.ipynb)** (upload the adapter zip again on a T4 runtime)  
 3. Delete the Colab copy of `style.jsonl` and any Drive upload if you used Drive  
 
 ## If Colab disconnects
