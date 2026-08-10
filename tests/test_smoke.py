@@ -8,13 +8,14 @@ from pathlib import Path
 import pytest
 
 from whatsapp_llm import __version__
-from whatsapp_llm.common.config import load_config, load_speakers
+from whatsapp_llm.common.config import load_chats, load_config, load_speakers
 from whatsapp_llm.common.errors import NotImplementedStageError
 from whatsapp_llm.common.paths import Paths
 from whatsapp_llm.common.types import Message
 from whatsapp_llm.infer import generate
 from whatsapp_llm.ingest import parse_export
-from whatsapp_llm.prepare import to_chunks, to_sft_examples
+from whatsapp_llm.prepare import format_conditioned_prompt, to_chunks, to_sft_examples
+from whatsapp_llm.prepare.prompting import resolve_chat_label
 from whatsapp_llm.rag import Embedder, VectorStore
 from whatsapp_llm.train import train
 
@@ -30,6 +31,8 @@ def test_load_config_reads_default_yaml():
     assert "model" in cfg
     assert cfg["model"]["base_model_id"] == "TBD"
     assert cfg["rag"]["vector_store"]["backend"] == "TBD"
+    assert cfg["style"]["conditioning"] == "prompt"
+    assert "{chat_label}" in cfg["style"]["prompt_template"]
 
 
 def test_load_speakers():
@@ -38,11 +41,35 @@ def test_load_speakers():
     assert speakers["me"] == []
 
 
+def test_load_chats_registry():
+    chats = load_chats(ROOT / "configs" / "chats.yaml")
+    assert "chats" in chats
+    assert isinstance(chats["chats"], dict)
+
+
 def test_paths_from_root():
     paths = Paths.from_root(ROOT)
     assert paths.configs == ROOT / "configs"
     assert paths.raw == ROOT / "data" / "raw"
     assert paths.sft == ROOT / "data" / "processed" / "sft"
+
+
+def test_resolve_chat_label_uses_registry_or_fallback():
+    chats = {"chats": {"work-team": {"label": "Work team"}}}
+    assert resolve_chat_label("work-team", chats) == "Work team"
+    assert resolve_chat_label("unknown-group", chats) == "unknown-group"
+
+
+def test_format_conditioned_prompt_includes_chat_label():
+    prompt = format_conditioned_prompt(
+        chat_id="work-team",
+        user_message="Can we ship Friday?",
+        context="Alice: status?\nBob: almost done",
+        chats_config={"chats": {"work-team": {"label": "Work team"}}},
+    )
+    assert "Chat: Work team" in prompt
+    assert "Can we ship Friday?" in prompt
+    assert "Alice: status?" in prompt
 
 
 def test_stubs_raise_not_implemented():
@@ -55,7 +82,7 @@ def test_stubs_raise_not_implemented():
     with pytest.raises(NotImplementedStageError):
         train({"model": {"base_model_id": "TBD"}})
     with pytest.raises(NotImplementedStageError):
-        generate("hello")
+        generate("hello", chat_id="work-team")
 
 
 def test_rag_protocols_are_runtime_checkable():

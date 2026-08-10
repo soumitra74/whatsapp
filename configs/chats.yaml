@@ -1,0 +1,11 @@
+# Registry of chat groups. Keys should match data/raw/<chat_id>/ folder names.
+# `label` is what gets injected into style prompts (group-aware conditioning).
+#
+# Example:
+#   chats:
+#     work-team:
+#       label: "Work team"
+#     college-friends:
+#       label: "College friends"
+
+chats: {}

@@ -60,6 +60,17 @@ WhatsApp export
 
 Multimodal later attaches optional `media_path` (and type) on `Message` without restructuring packages.
 
+## Group-aware style (prompt conditioning)
+
+Style can differ by WhatsApp group. The project uses **one LoRA** with **prompt conditioning**:
+
+1. Each export lives under `data/raw/<chat_id>/`; `Message.chat_id` is that folder name.
+2. `configs/chats.yaml` maps `chat_id` → human `label` (e.g. `work-team` → `Work team`).
+3. SFT prompts and inference prompts are built with `prepare.prompting.format_conditioned_prompt`, injecting `Chat: {chat_label}`.
+4. `SFTExample.metadata["chat_id"]` and `Chunk.metadata["chat_id"]` keep group identity for splits, eval, and RAG filters.
+
+At inference, pass the active `chat_id` into `infer.generate` so the same label appears in the prompt; prefer RAG results filtered to that chat.
+
 ## Components & interfaces
 
 ### Shared: `Message`

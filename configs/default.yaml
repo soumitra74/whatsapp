@@ -30,6 +30,19 @@ train:
     dropout: null
     target_modules: null
 
+# Group-aware style: one LoRA, conditioned on chat label in the prompt.
+# See configs/chats.yaml for chat_id → label mapping.
+style:
+  conditioning: prompt
+  # Placeholders: {chat_label}, {context}, {user_message}
+  prompt_template: |
+    Chat: {chat_label}
+    Respond as me in this chat's style.
+
+    {context}
+
+    {user_message}
+
 rag:
   embedder:
     # e.g. sentence-transformers model id — pick later

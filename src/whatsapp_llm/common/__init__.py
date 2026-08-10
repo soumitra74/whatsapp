@@ -1,6 +1,6 @@
 """Shared types, config, paths, and errors."""
 
-from whatsapp_llm.common.config import load_config, load_speakers
+from whatsapp_llm.common.config import load_chats, load_config, load_speakers
 from whatsapp_llm.common.errors import (
     ConfigError,
     NotImplementedStageError,
@@ -17,6 +17,7 @@ __all__ = [
     "Paths",
     "SFTExample",
     "WhatsAppLLMError",
+    "load_chats",
     "load_config",
     "load_speakers",
 ]

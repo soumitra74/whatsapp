@@ -20,6 +20,11 @@ def load_speakers(path: Path | str) -> dict[str, Any]:
     return _load_yaml(path, label="speakers")
 
 
+def load_chats(path: Path | str) -> dict[str, Any]:
+    """Load chat registry YAML (e.g. configs/chats.yaml)."""
+    return _load_yaml(path, label="chats")
+
+
 def _load_yaml(path: Path | str, *, label: str) -> dict[str, Any]:
     cfg_path = Path(path)
     if not cfg_path.is_file():

@@ -9,7 +9,7 @@ Local project to (1) fine-tune an open LLM on your WhatsApp writing style and (2
 ## Layout
 
 ```text
-configs/           # default.yaml + speakers.yaml
+configs/           # default.yaml, speakers.yaml, chats.yaml
 data/raw/          # drop WhatsApp exports here (gitignored)
 data/processed/    # parsed / SFT / chunks (gitignored)
 src/whatsapp_llm/  # package: ingest → prepare → train | rag → infer
@@ -33,8 +33,13 @@ Requires Python 3.10+.
 ## WhatsApp exports
 
 1. In WhatsApp: export chat (without media for text-only).
-2. Unzip / copy into `data/raw/<chat_name>/` (often includes `_chat.txt`).
+2. Unzip / copy into `data/raw/<chat_id>/` (folder name = `chat_id`, e.g. `work-team`).
 3. List your display names under `me` in `configs/speakers.yaml`.
+4. Register a human `label` for each group in `configs/chats.yaml` (used for group-aware style prompts).
+
+## Group-aware style
+
+One LoRA, **prompt-conditioned** on chat. Training and inference prompts include `Chat: {label}` so the model can switch register per group. RAG chunks should carry `chat_id` in metadata so search can filter to the active group.
 
 ## Pipeline (planned)
 

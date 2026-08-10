@@ -20,7 +20,12 @@ class Message:
 
 @dataclass(frozen=True)
 class SFTExample:
-    """Supervised fine-tuning example for style training."""
+    """Supervised fine-tuning example for style training.
+
+    ``prompt`` should already include group conditioning (see
+    ``prepare.prompting.format_conditioned_prompt``). Prefer
+    ``metadata["chat_id"]`` for filtering and eval splits.
+    """
 
     prompt: str
     completion: str
@@ -29,7 +34,10 @@ class SFTExample:
 
 @dataclass(frozen=True)
 class Chunk:
-    """Text chunk for RAG indexing."""
+    """Text chunk for RAG indexing.
+
+    Prefer ``metadata["chat_id"]`` so search can filter/boost by group.
+    """
 
     id: str
     text: str
