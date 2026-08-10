@@ -30,6 +30,12 @@ pytest -v
 
 Requires Python 3.10+.
 
+```bash
+cp .env.example .env   # Windows: copy .env.example .env
+```
+
+Tune preprocess limits in `.env` (`PREPROCESS_MAX_MESSAGE_CHARS`, `PREPROCESS_MAX_MESSAGE_LINES`).
+
 ## WhatsApp exports
 
 1. In WhatsApp: export chat (without media for text-only).

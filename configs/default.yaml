@@ -52,9 +52,10 @@ preprocess:
   multiline_messages: true
   # Ground rule: skip large text replies for style training (jokes/dumps).
   # Short multi-line replies may be kept; heuristics can stay simple.
+  # Size limits come from .env (see .env.example):
+  #   PREPROCESS_MAX_MESSAGE_CHARS
+  #   PREPROCESS_MAX_MESSAGE_LINES
   skip_large_messages: true
-  max_message_chars: 500
-  max_message_lines: 6
   # Optional: do not over-invest in joke classifiers beyond size limits.
   skip_jokes: true
 

@@ -16,6 +16,7 @@ htmlcov/
 # Secrets / local env
 .env
 .env.*
+!.env.example
 
 # Model artifacts (fill in when training)
 models/
