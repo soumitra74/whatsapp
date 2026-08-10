@@ -1,0 +1,40 @@
+# Default project config — placeholders only (blank scaffold).
+# Replace TBD values when you pick a base model and RAG backends.
+
+project:
+  name: whatsapp-llm
+  modality: text  # multimodal later
+
+paths:
+  raw: data/raw
+  processed: data/processed
+  sft: data/processed/sft
+  chunks: data/processed/chunks
+
+model:
+  # Hugging Face model id or local path — pick later
+  base_model_id: TBD
+  revision: null
+  trust_remote_code: false
+
+train:
+  method: lora  # or qlora
+  output_dir: outputs/style-lora
+  # Hyperparams left as placeholders
+  num_train_epochs: null
+  per_device_train_batch_size: null
+  learning_rate: null
+  lora:
+    r: null
+    alpha: null
+    dropout: null
+    target_modules: null
+
+rag:
+  embedder:
+    # e.g. sentence-transformers model id — pick later
+    model_id: TBD
+  vector_store:
+    # Concrete backend TBD (Chroma / LanceDB / FAISS / other)
+    backend: TBD
+    persist_dir: data/processed/vector_store

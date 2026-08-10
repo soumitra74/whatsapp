@@ -1,0 +1,86 @@
+"""Smoke tests for the blank scaffold."""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pytest
+
+from whatsapp_llm import __version__
+from whatsapp_llm.common.config import load_config, load_speakers
+from whatsapp_llm.common.errors import NotImplementedStageError
+from whatsapp_llm.common.paths import Paths
+from whatsapp_llm.common.types import Message
+from whatsapp_llm.infer import generate
+from whatsapp_llm.ingest import parse_export
+from whatsapp_llm.prepare import to_chunks, to_sft_examples
+from whatsapp_llm.rag import Embedder, VectorStore
+from whatsapp_llm.train import train
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_package_version():
+    assert __version__ == "0.1.0"
+
+
+def test_load_config_reads_default_yaml():
+    cfg = load_config(ROOT / "configs" / "default.yaml")
+    assert "model" in cfg
+    assert cfg["model"]["base_model_id"] == "TBD"
+    assert cfg["rag"]["vector_store"]["backend"] == "TBD"
+
+
+def test_load_speakers():
+    speakers = load_speakers(ROOT / "configs" / "speakers.yaml")
+    assert "me" in speakers
+    assert speakers["me"] == []
+
+
+def test_paths_from_root():
+    paths = Paths.from_root(ROOT)
+    assert paths.configs == ROOT / "configs"
+    assert paths.raw == ROOT / "data" / "raw"
+    assert paths.sft == ROOT / "data" / "processed" / "sft"
+
+
+def test_stubs_raise_not_implemented():
+    with pytest.raises(NotImplementedError):
+        parse_export(ROOT / "data" / "raw")
+    with pytest.raises(NotImplementedStageError):
+        to_sft_examples([])
+    with pytest.raises(NotImplementedStageError):
+        to_chunks([])
+    with pytest.raises(NotImplementedStageError):
+        train({"model": {"base_model_id": "TBD"}})
+    with pytest.raises(NotImplementedStageError):
+        generate("hello")
+
+
+def test_rag_protocols_are_runtime_checkable():
+    class DummyEmbedder:
+        def embed(self, texts):
+            return [[0.0] for _ in texts]
+
+    class DummyStore:
+        def upsert(self, chunks, embeddings):
+            return None
+
+        def search(self, query_embedding, *, k=5, filters=None):
+            return []
+
+    assert isinstance(DummyEmbedder(), Embedder)
+    assert isinstance(DummyStore(), VectorStore)
+    assert not isinstance(object(), Embedder)
+    assert not isinstance(object(), VectorStore)
+
+
+def test_message_supports_optional_media_path():
+    msg = Message(
+        chat_id="c1",
+        timestamp=datetime.now(tz=timezone.utc),
+        speaker="me",
+        text="hi",
+    )
+    assert msg.media_path is None

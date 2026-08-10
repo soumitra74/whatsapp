@@ -1,0 +1,12 @@
+# Map WhatsApp display names to roles for style fine-tuning.
+# Put your own WhatsApp names under `me` (exact strings as they appear in exports).
+#
+# Example:
+#   me:
+#     - "Your Name"
+#     - "Your Name (you)"
+
+me: []
+
+# Optional: map export nicknames to a canonical name.
+aliases: {}
