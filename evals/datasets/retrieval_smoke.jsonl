@@ -1,0 +1,2 @@
+{"id": "ret_smoke_1", "query": "weekend trek plan", "chat_id": "buddies", "relevant_chunk_ids": ["chunk_trek_1"], "k": 5}
+{"id": "ret_smoke_2", "query": "who mentioned the budget", "chat_id": "buddies", "relevant_chunk_ids": ["chunk_budget_1", "chunk_budget_2"], "k": 5}

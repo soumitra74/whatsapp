@@ -13,8 +13,10 @@ configs/           # default.yaml, speakers.yaml, chats.yaml
 data/raw/          # drop WhatsApp exports here (gitignored)
 data/processed/    # parsed / SFT / chunks (gitignored)
 src/whatsapp_llm/  # package: ingest → prepare → train | rag → infer
-scripts/           # thin CLI entrypoints (stubs)
-tests/             # smoke tests
+scripts/           # thin CLI entrypoints
+evals/datasets/    # gold eval cases (smoke)
+tests/             # unit + smoke tests
+docs/              # guides (Colab, evals)
 docs/superpowers/  # design + plans
 ```
 
@@ -73,6 +75,16 @@ Base model: `unsloth/gemma-3-4b-it` in `configs/default.yaml`.
 2. Upload **[notebooks/colab_train_gemma3_lora.ipynb](notebooks/colab_train_gemma3_lora.ipynb)** to Colab (T4 GPU)
 3. Upload `data/processed/sft/style.jsonl`
 4. Download adapters into `outputs/style-lora/`
+
+## Evals
+
+```bash
+python scripts/eval.py corpus          # audit style.jsonl (works now)
+python scripts/eval.py style           # needs infer.generate wired to LoRA
+python scripts/eval.py retrieval       # needs RAG backend
+```
+
+See [docs/evals.md](docs/evals.md).
 
 ## Design
 

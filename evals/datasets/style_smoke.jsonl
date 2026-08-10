@@ -1,0 +1,2 @@
+{"id": "style_smoke_1", "chat_id": "buddies", "prompt": "Chat: Buddies\nRespond as me in this chat's style.\n\nAlice: weekend plans?\n\nMe:", "reference_completion": "thinking coffee then a walk", "max_chars": 200, "max_lines": 4}
+{"id": "style_smoke_2", "chat_id": "buddies", "prompt": "Chat: Buddies\nRespond as me in this chat's style.\n\nBob: send the deck?\n\nMe:", "reference_completion": "will ping in 10", "max_chars": 200, "max_lines": 4}
