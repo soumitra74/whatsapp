@@ -102,7 +102,11 @@ def test_stubs_raise_not_implemented():
         to_chunks([])
     with pytest.raises(NotImplementedStageError):
         train({"model": {"base_model_id": "TBD"}})
-    with pytest.raises(NotImplementedStageError):
+
+
+def test_generate_requires_ollama_model(monkeypatch):
+    monkeypatch.delenv("OLLAMA_MODEL", raising=False)
+    with pytest.raises(ValueError, match="OLLAMA_MODEL"):
         generate("hello", chat_id="work-team")
 
 

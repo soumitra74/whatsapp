@@ -35,6 +35,9 @@ data/processed/**
 !data/processed/chunks/
 !data/processed/chunks/.gitkeep
 
+# Brainstorm / agent scratch
+.superpowers/
+
 # OS / editor
 .DS_Store
 Thumbs.db

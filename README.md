@@ -76,6 +76,20 @@ Base model: `unsloth/gemma-3-4b-it` in `configs/default.yaml`.
 3. Download adapters into `outputs/style-lora/`
 4. Infer: upload **[notebooks/colab_infer_style_lora.ipynb](notebooks/colab_infer_style_lora.ipynb)** + zip of `outputs/style-lora/`
 
+## Style playground (local UI)
+
+Test the finetuned model through Ollama in a two-column web UI (paste chat, style, mood, optional context, copy, 30‑minute browser history).
+
+```bash
+pip install -e ".[dev,web]"
+# Create the Ollama model from outputs/style-lora (Modelfile + GGUF), then:
+#   cd outputs/style-lora && ollama create whatsapp-style -f Modelfile
+# Set OLLAMA_MODEL in .env (see .env.example)
+uvicorn web.app:app --reload --app-dir .
+```
+
+Open http://127.0.0.1:8000 — API: `GET /api/meta`, `POST /api/chat`.
+
 ## Evals
 
 ```bash
