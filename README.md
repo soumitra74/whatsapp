@@ -83,8 +83,8 @@ Test the finetuned model through Ollama in a two-column web UI (paste chat, styl
 ```bash
 pip install -e ".[dev,web]"
 # Create the Ollama model from outputs/style-lora (Modelfile + GGUF), then:
-#   cd outputs/style-lora && ollama create whatsapp-style -f Modelfile
-# Set OLLAMA_MODEL in .env (see .env.example)
+#   cd outputs/style-lora && ollama create whatsapp-buddies -f Modelfile
+# Set OLLAMA_MODEL=whatsapp-buddies in .env (see .env.example)
 uvicorn web.app:app --reload --app-dir .
 ```
 
