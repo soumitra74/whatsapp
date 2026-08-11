@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chat history</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="page-header">
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/">Playground</a>
+        <a href="/history" aria-current="page">History</a>
+      </nav>
+      <h1>Chat history</h1>
+      <p class="tagline">Your messages across chats — GitHub-style heatmap. Click a day for the hourly thread.</p>
+    </header>
+
+    <main class="history-page">
+      <div id="year-chips" class="year-chips" role="navigation" aria-label="Jump to year"></div>
+      <p id="calendar-meta" class="hint"></p>
+      <div id="calendar" class="contrib-scroll" aria-live="polite"></div>
+      <p id="calendar-error" class="error" hidden></p>
+    </main>
+
+    <script src="/static/history.js" defer></script>
+  </body>
+</html>

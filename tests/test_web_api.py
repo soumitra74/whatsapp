@@ -56,4 +56,54 @@ def test_chat_rejects_empty_text(monkeypatch):
 def test_index_ok():
     r = client.get("/")
     assert r.status_code == 200
-    assert "Style playground" in r.text
+    assert "playground" in r.text.lower()
+    assert 'href="/history"' in r.text
+
+
+def test_history_pages_ok():
+    assert client.get("/history").status_code == 200
+    assert client.get("/history/2020-01-01").status_code == 200
+
+
+def test_history_calendar_and_day_api(tmp_path: Path, monkeypatch):
+    from web.history_store import reset_history_store
+
+    messages = tmp_path / "messages.jsonl"
+    messages.write_text(
+        "\n".join(
+            [
+                '{"chat_id":"buddies","timestamp":"2020-01-01T10:00:00","speaker":"Me","text":"hi","media_path":null}',
+                '{"chat_id":"buddies","timestamp":"2020-01-01T11:00:00","speaker":"Other","text":"hey","media_path":null}',
+                '{"chat_id":"buddies","timestamp":"2020-01-02T09:00:00","speaker":"Me","text":"later","media_path":null}',
+            ]
+        ),
+        encoding="utf-8",
+    )
+    speakers = tmp_path / "speakers.yaml"
+    speakers.write_text("me:\n  - Me\n", encoding="utf-8")
+    chats = tmp_path / "chats.yaml"
+    chats.write_text("chats:\n  buddies:\n    label: Buddies\n", encoding="utf-8")
+
+    monkeypatch.setenv("MESSAGES_JSONL_PATH", str(messages))
+    monkeypatch.setenv("SPEAKERS_CONFIG_PATH", str(speakers))
+    monkeypatch.setenv("CHATS_CONFIG_PATH", str(chats))
+    monkeypatch.setenv("HISTORY_CONTEXT_N", "1")
+    reset_history_store()
+
+    cal = client.get("/api/history/calendar")
+    assert cal.status_code == 200
+    body = cal.json()
+    assert body["days"]["2020-01-01"]["count"] == 1
+    assert body["context_n"] == 1
+
+    day = client.get("/api/history/day/2020-01-01")
+    assert day.status_code == 200
+    payload = day.json()
+    assert payload["next_date"] == "2020-01-02"
+    texts = [m["text"] for h in payload["hours"] for m in h["messages"]]
+    assert "hi" in texts
+    assert "hey" in texts
+
+    missing = client.get("/api/history/day/1999-01-01")
+    assert missing.status_code == 404
+    reset_history_store()

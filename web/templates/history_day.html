@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>History · {{ day }}</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="page-header">
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/">Playground</a>
+        <a href="/history">History</a>
+      </nav>
+      <p class="back-link"><a href="/history">← Calendar</a></p>
+      <h1 id="day-title">{{ day }}</h1>
+      <p class="tagline">Your messages with surrounding context (±N). Scroll for adjacent days.</p>
+    </header>
+
+    <main class="day-page">
+      <div id="load-prev" class="scroll-sentinel hint">Loading earlier…</div>
+      <div id="day-feed" class="day-feed"></div>
+      <div id="load-next" class="scroll-sentinel hint">Loading later…</div>
+      <p id="day-error" class="error" hidden></p>
+    </main>
+
+    <script>
+      window.__HISTORY_DAY__ = {{ day|tojson }};
+    </script>
+    <script src="/static/history_day.js" defer></script>
+  </body>
+</html>

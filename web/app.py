@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 from typing import Any
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -16,14 +17,31 @@ from whatsapp_llm.common.config import load_chats
 from whatsapp_llm.infer.generate import generate
 from whatsapp_llm.infer.ollama import OllamaError
 
+from web.history_store import get_history_store, reset_history_store
+
 MOODS = ["neutral", "funny", "risque", "critique", "satire", "grumpy"]
 
 WEB_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = WEB_DIR.parent
 
+load_dotenv(PROJECT_ROOT / ".env", override=False)
+
 app = FastAPI(title="WhatsApp style playground")
 app.mount("/static", StaticFiles(directory=WEB_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=str(WEB_DIR / "templates"))
+
+
+@app.on_event("startup")
+def _warm_history_store() -> None:
+    # Fail soft so playground still works if messages.jsonl is missing.
+    try:
+        get_history_store(project_root=PROJECT_ROOT, reload=True)
+    except FileNotFoundError:
+        reset_history_store()
+
+
+def _store():
+    return get_history_store(project_root=PROJECT_ROOT)
 
 
 def _project_root() -> Path:
@@ -80,9 +98,46 @@ def index(request: Request) -> Any:
     return templates.TemplateResponse(request, "index.html")
 
 
+@app.get("/history", response_class=HTMLResponse)
+def history_page(request: Request) -> Any:
+    return templates.TemplateResponse(request, "history.html")
+
+
+@app.get("/history/{day}", response_class=HTMLResponse)
+def history_day_page(request: Request, day: str) -> Any:
+    return templates.TemplateResponse(request, "history_day.html", {"day": day})
+
+
 @app.get("/api/meta")
 def meta() -> dict[str, Any]:
     return {"styles": _load_styles(), "moods": list(MOODS)}
+
+
+@app.get("/api/history/calendar")
+def history_calendar() -> dict[str, Any]:
+    try:
+        return _store().calendar()
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"error": "messages.jsonl not found"},
+        ) from exc
+
+
+@app.get("/api/history/day/{day}")
+def history_day(day: str) -> dict[str, Any]:
+    if len(day) != 10 or day[4] != "-" or day[7] != "-":
+        raise HTTPException(status_code=422, detail={"error": "day must be YYYY-MM-DD"})
+    try:
+        view = _store().day_view(day)
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"error": "messages.jsonl not found"},
+        ) from exc
+    if view is None:
+        raise HTTPException(status_code=404, detail={"error": f"no messages for {day}"})
+    return view
 
 
 @app.post("/api/chat")

@@ -88,7 +88,11 @@ pip install -e ".[dev,web]"
 uvicorn web.app:app --reload --app-dir .
 ```
 
-Open http://127.0.0.1:8000 — API: `GET /api/meta`, `POST /api/chat`.
+Open http://127.0.0.1:8000 — playground at `/`, chat history calendar at `/history`.
+
+APIs: `GET /api/meta`, `POST /api/chat`, `GET /api/history/calendar`, `GET /api/history/day/{YYYY-MM-DD}`.
+
+History uses `data/processed/messages.jsonl` and `configs/speakers.yaml` (`me`). Tune surrounding context with `HISTORY_CONTEXT_N` in `.env` (default 5).
 
 ## Evals
 
