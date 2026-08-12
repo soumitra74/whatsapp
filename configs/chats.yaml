@@ -1,12 +1,18 @@
 # Registry of chat groups. Keys must match data/raw/<chat_id>/ folder names.
-# Only registered chats are used for style conditioning / pipelines.
+#
+# Flags:
+#   train: true   → include in LLM / style SFT + playground styles (buddies only)
+#   history: true → include in chat history calendar (default true if omitted)
+#
+# honey is intentionally omitted (skip from corpus for now).
 # knio is present under data/raw/ but skipped for now.
 
 chats:
   buddies:
-    label: "Buddies"
-    # Map export folder names → subgroup tags shown in the history UI
-    # (instead of the parent chat label).
+    label: Buddies
+    train: true
+    history: true
+    # Map export folder names → subgroup tags (history UI).
     subgroups:
       gaonwallon:
         label: Gaonwallon
@@ -15,16 +21,107 @@ chats:
       jackson-javelins:
         label: Jackson Javelins
         exports:
-          - jackson-javelins
+          - jackson-javelins-2017
       ndp:
         label: NDP
         exports:
           - ndp-2017
+          - ndp-2017-Blurry Group
           - ndp-2019
           - ndp-2019-2
+          - ndp_2017-3
+          - ndp_r-m-i_kicked_out
+          - ndp-biopic-_তরণ_বনধ
+          - ndp-biopic_dandamarch
+          - ndp-biopic_বহরভত
+          - ndp-biopic_ভবনযন_২
+          - ndp-bixier_budhhifunda_achhe
+          - ndp-blr
+          - ndp-chhoto_bridge
+          - ndp-guru_sir_lyangra_baba
+          - ndp-kupomondook
+          - ndp-mai_khao_thigh_land
+          - ndp-purono_dp_notun_biye
+          - ndp-soumitra_bessa
+          - ndp-ultrasonic_lugu_bara_27
       vs92:
         label: VS92
         exports:
           - vs92
+          - vs92-2017
+          - vs92-2017-2
+          - vs92-2017-3
           - vs92-2018
+          - vs92-2018-2
+          - vs92-2018-3
+          - vs92-2019
+          - vs92-2019-2
+          - vs92-2019-3
+          - vs92-2019-4
           - vs92-2020
+          - vs92-2020-2
+      bs3:
+        label: BS3
+        exports:
+          - bs3
+      ulljhaal:
+        label: Ulljhaal
+        exports:
+          - ulljhaal_returns
+
+  friends:
+    label: Friends
+    train: false
+    history: true
+    subgroups:
+      amra_kjon:
+        label: Amra Kjon
+        exports:
+          - amra_kjon
+      bir:
+        label: BIR
+        exports:
+          - bir-2013
+          - bir_the_originals
+          - bira
+          - bira_-2019
+          - bira_1
+          - bira_long_iced_cent2
+          - bira_long_iced_gamc
+      frenemies:
+        label: Frenemies
+        exports:
+          - frenemies
+          - frenemies_1
+      jacket_group:
+        label: Jacket Group
+        exports:
+          - jacket_group
+      lxo:
+        label: LXO
+        exports:
+          - lxgl
+          - lxo
+          - lxo_nobody_wants_cruze
+      mims:
+        label: MIMS
+        exports:
+          - mims-2017
+      ssr_kolkata:
+        label: SSR Kolkata
+        exports:
+          - ssr_kolkata_group
+          - ssr_kolkata_group_-_2018
+          - ssr_kolkata_group_1
+
+  # Top-level single-export chat (data/raw/gaowallon/_chat.txt).
+  gaowallon:
+    label: Gaowallon
+    train: false
+    history: true
+
+  # honey: omitted from corpus for now (do not ingest / register).
+  # knio:
+  #   label: KNIO
+  #   train: false
+  #   history: false

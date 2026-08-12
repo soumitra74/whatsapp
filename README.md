@@ -51,7 +51,9 @@ data/raw/work-team/
 
    A single `_chat.txt` directly under `work-team/` is also fine.
 3. List your display names under `me` in `configs/speakers.yaml`.
-4. Register a human `label` for each **chat_id** (top-level folder) in `configs/chats.yaml`.
+4. Register each **chat_id** in `configs/chats.yaml` with:
+   - `train: true` — LLM / style SFT + playground (currently **buddies** only)
+   - `history: true` — chat history calendar (buddies, friends, gaowallon; **honey** omitted)
 
 ## Group-aware style
 

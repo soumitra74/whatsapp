@@ -106,6 +106,7 @@ def test_from_jsonl_resolves_subgroups(tmp_path: Path):
             "chats": {
                 "buddies": {
                     "label": "Buddies",
+                    "history": True,
                     "subgroups": {
                         "gaonwallon": {
                             "label": "Gaonwallon",
@@ -122,6 +123,31 @@ def test_from_jsonl_resolves_subgroups(tmp_path: Path):
     msg = view["hours"][0]["messages"][0]
     assert msg["subgroup_id"] == "gaonwallon"
     assert msg["chat_label"] == "Gaonwallon"
+
+
+def test_from_jsonl_skips_non_history_chats(tmp_path: Path):
+    path = tmp_path / "messages.jsonl"
+    path.write_text(
+        "\n".join(
+            [
+                '{"chat_id":"buddies","timestamp":"2020-01-01T10:00:00","speaker":"Me","text":"keep","media_path":null}',
+                '{"chat_id":"honey","timestamp":"2020-01-01T11:00:00","speaker":"Me","text":"skip","media_path":null}',
+            ]
+        ),
+        encoding="utf-8",
+    )
+    store = HistoryStore.from_jsonl(
+        path,
+        speakers={"me": ["Me"]},
+        chats_config={
+            "chats": {
+                "buddies": {"label": "Buddies", "history": True},
+            }
+        },
+        context_n=0,
+    )
+    assert store.calendar()["days"]["2020-01-01"]["count"] == 1
+    assert all(m.chat_id == "buddies" for m in store.messages)
 
 
 def test_day_view_neighbors_and_missing():

@@ -1,12 +1,12 @@
-# Map WhatsApp display names to roles for style fine-tuning.
+# Map WhatsApp display names to roles for style fine-tuning / history.
 # Exact strings as they appear in exports (speaker field).
 #
-# Detected in data/raw/buddies/vs92: "Soumitra Ghosh"
-# knio exports may use a different display name or phone number —
-# add those strings here if your messages appear under another label.
+# buddies / friends / gaowallon / honey use "Soumitra Ghosh" and often "Soumitra".
+# knio exports may use a phone number — add those strings here if enabling knio.
 
 me:
   - "Soumitra Ghosh"
+  - "Soumitra"
 
 # Optional: map export nicknames to a canonical name.
 aliases: {}

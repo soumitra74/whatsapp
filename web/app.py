@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field, field_validator
 
-from whatsapp_llm.common.config import load_chats
+from whatsapp_llm.common.config import load_chats, training_chat_ids
 from whatsapp_llm.infer.generate import generate
 from whatsapp_llm.infer.ollama import OllamaError
 
@@ -56,10 +56,14 @@ def _chats_config_path() -> Path:
 
 
 def _load_styles() -> list[dict[str, str]]:
+    """Playground styles = chats marked ``train: true`` (currently buddies only)."""
     cfg = load_chats(_chats_config_path())
     chats = cfg.get("chats") or {}
+    allowed = training_chat_ids(cfg)
     styles: list[dict[str, str]] = []
     for chat_id, entry in chats.items():
+        if str(chat_id) not in allowed:
+            continue
         if isinstance(entry, dict):
             label = entry.get("label") or chat_id
         elif isinstance(entry, str):

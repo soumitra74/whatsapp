@@ -6,6 +6,7 @@ from collections import defaultdict
 from collections.abc import Sequence
 from typing import Any
 
+from whatsapp_llm.common.config import training_chat_ids
 from whatsapp_llm.common.types import Message, SFTExample
 from whatsapp_llm.ingest.filters import is_media_placeholder, normalize_message_text
 from whatsapp_llm.prepare.prompting import format_conditioned_prompt
@@ -24,13 +25,19 @@ def to_sft_examples(
     For each message from ``me``, use up to ``context_turns`` prior messages
     from the same ``(chat_id, export_id)`` as context. Skip me-turns with no
     prior context. Completions are only the user's own text.
+
+    When ``chats_config`` is provided, only chats with ``train: true`` are used.
     """
     me_names = _me_speaker_set(speakers)
     if not me_names:
         return []
 
+    allowed = training_chat_ids(chats_config) if chats_config is not None else None
+
     grouped: dict[tuple[str, str], list[Message]] = defaultdict(list)
     for msg in messages:
+        if allowed is not None and msg.chat_id not in allowed:
+            continue
         export_id = msg.export_id or "(direct)"
         grouped[(msg.chat_id, export_id)].append(msg)
 

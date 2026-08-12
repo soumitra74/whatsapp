@@ -11,7 +11,7 @@ client = TestClient(app)
 def test_meta_returns_styles_and_moods(tmp_path: Path, monkeypatch):
     chats = tmp_path / "chats.yaml"
     chats.write_text(
-        "chats:\n  buddies:\n    label: Buddies\n",
+        "chats:\n  buddies:\n    label: Buddies\n    train: true\n",
         encoding="utf-8",
     )
     monkeypatch.setenv("CHATS_CONFIG_PATH", str(chats))
@@ -82,7 +82,10 @@ def test_history_calendar_and_day_api(tmp_path: Path, monkeypatch):
     speakers = tmp_path / "speakers.yaml"
     speakers.write_text("me:\n  - Me\n", encoding="utf-8")
     chats = tmp_path / "chats.yaml"
-    chats.write_text("chats:\n  buddies:\n    label: Buddies\n", encoding="utf-8")
+    chats.write_text(
+        "chats:\n  buddies:\n    label: Buddies\n    history: true\n",
+        encoding="utf-8",
+    )
 
     monkeypatch.setenv("MESSAGES_JSONL_PATH", str(messages))
     monkeypatch.setenv("SPEAKERS_CONFIG_PATH", str(speakers))

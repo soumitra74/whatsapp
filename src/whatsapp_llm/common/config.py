@@ -50,6 +50,37 @@ def load_chats(path: Path | str) -> dict[str, Any]:
     return _load_yaml(path, label="chats")
 
 
+def _chat_entries(chats_config: dict[str, Any] | None) -> dict[str, Any]:
+    chats = (chats_config or {}).get("chats") or {}
+    return chats if isinstance(chats, dict) else {}
+
+
+def _entry_flag(entry: Any, key: str, *, default: bool) -> bool:
+    if not isinstance(entry, dict):
+        return default
+    if key not in entry:
+        return default
+    return bool(entry[key])
+
+
+def training_chat_ids(chats_config: dict[str, Any] | None) -> set[str]:
+    """Chat IDs enabled for LLM / style training (``train: true``)."""
+    return {
+        str(chat_id)
+        for chat_id, entry in _chat_entries(chats_config).items()
+        if _entry_flag(entry, "train", default=False)
+    }
+
+
+def history_chat_ids(chats_config: dict[str, Any] | None) -> set[str]:
+    """Chat IDs enabled for the history calendar (default ``history: true``)."""
+    return {
+        str(chat_id)
+        for chat_id, entry in _chat_entries(chats_config).items()
+        if _entry_flag(entry, "history", default=True)
+    }
+
+
 def _apply_env_overrides(data: dict[str, Any]) -> dict[str, Any]:
     preprocess = dict(data.get("preprocess") or {})
     preprocess["max_message_chars"] = _env_int(

@@ -8,7 +8,13 @@ from pathlib import Path
 import pytest
 
 from whatsapp_llm import __version__
-from whatsapp_llm.common.config import load_chats, load_config, load_speakers
+from whatsapp_llm.common.config import (
+    history_chat_ids,
+    load_chats,
+    load_config,
+    load_speakers,
+    training_chat_ids,
+)
 from whatsapp_llm.common.errors import NotImplementedStageError
 from whatsapp_llm.common.paths import Paths
 from whatsapp_llm.common.types import Message
@@ -49,6 +55,9 @@ def test_load_chats_registry():
     chats = load_chats(ROOT / "configs" / "chats.yaml")
     assert "chats" in chats
     assert isinstance(chats["chats"], dict)
+    assert "honey" not in chats["chats"]
+    assert training_chat_ids(chats) == {"buddies"}
+    assert history_chat_ids(chats) == {"buddies", "friends", "gaowallon"}
 
 
 def test_paths_from_root():

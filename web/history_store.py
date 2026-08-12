@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from whatsapp_llm.common.config import load_chats, load_speakers
+from whatsapp_llm.common.config import history_chat_ids, load_chats, load_speakers
 
 
 @dataclass(frozen=True)
@@ -147,6 +147,7 @@ class HistoryStore:
         me = _me_names(speakers)
         labels = _chat_labels(chats_config)
         subgroups = _subgroup_index(chats_config)
+        allowed_history = history_chat_ids(chats_config) if chats_config else None
         messages: list[StoredMessage] = []
         with Path(path).open(encoding="utf-8") as fh:
             for line in fh:
@@ -154,6 +155,9 @@ class HistoryStore:
                 if not line:
                     continue
                 row = json.loads(line)
+                chat_id = str(row.get("chat_id") or "")
+                if allowed_history is not None and chat_id not in allowed_history:
+                    continue
                 ts = _parse_ts(str(row["timestamp"]))
                 speaker = str(row.get("speaker") or "")
                 export_raw = row.get("export_id")
@@ -161,7 +165,7 @@ class HistoryStore:
                 messages.append(
                     StoredMessage(
                         index=len(messages),
-                        chat_id=str(row.get("chat_id") or ""),
+                        chat_id=chat_id,
                         timestamp=ts,
                         speaker=speaker,
                         text=str(row.get("text") or ""),

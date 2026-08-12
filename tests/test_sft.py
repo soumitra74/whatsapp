@@ -36,7 +36,7 @@ def test_to_sft_examples_builds_pairs_for_me_only():
     examples = to_sft_examples(
         messages,
         speakers={"me": ["Soumitra Ghosh"]},
-        chats_config={"chats": {"buddies": {"label": "Buddies"}}},
+        chats_config={"chats": {"buddies": {"label": "Buddies", "train": True}}},
         context_turns=4,
     )
     assert len(examples) == 2
@@ -60,7 +60,7 @@ def test_to_sft_examples_scopes_context_per_export():
     examples = to_sft_examples(
         messages,
         speakers={"me": ["Soumitra Ghosh"]},
-        chats_config={"chats": {"buddies": {"label": "Buddies"}}},
+        chats_config={"chats": {"buddies": {"label": "Buddies", "train": True}}},
         context_turns=8,
     )
     assert len(examples) == 2
@@ -94,3 +94,26 @@ def test_skips_media_placeholder_completions():
     )
     assert len(examples) == 1
     assert examples[0].completion == "real reply"
+
+
+def test_to_sft_examples_only_uses_train_chats():
+    messages = [
+        _msg("Alice", "buddies hi", chat_id="buddies", minute=1),
+        _msg("Soumitra Ghosh", "buddies reply", chat_id="buddies", minute=2),
+        _msg("Bob", "friends hi", chat_id="friends", export_id="bira", minute=3),
+        _msg("Soumitra Ghosh", "friends reply", chat_id="friends", export_id="bira", minute=4),
+    ]
+    examples = to_sft_examples(
+        messages,
+        speakers={"me": ["Soumitra Ghosh"]},
+        chats_config={
+            "chats": {
+                "buddies": {"label": "Buddies", "train": True},
+                "friends": {"label": "Friends", "train": False},
+            }
+        },
+        context_turns=4,
+    )
+    assert len(examples) == 1
+    assert examples[0].completion == "buddies reply"
+    assert examples[0].metadata["chat_id"] == "buddies"
