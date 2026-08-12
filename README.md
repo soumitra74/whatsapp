@@ -16,7 +16,7 @@ src/whatsapp_llm/  # package: ingest → prepare → train | rag → infer
 scripts/           # thin CLI entrypoints
 evals/datasets/    # gold eval cases (smoke)
 tests/             # unit + smoke tests
-docs/              # guides (Colab, evals)
+docs/              # guides (Colab, evals, data-pipeline-artifacts)
 docs/superpowers/  # design + plans
 ```
 
@@ -54,6 +54,13 @@ data/raw/work-team/
 4. Register each **chat_id** in `configs/chats.yaml` with:
    - `train: true` — LLM / style SFT + playground (currently **buddies** only)
    - `history: true` — chat history calendar (buddies, friends; **honey** / **gaowallon** omitted)
+
+## Data pipeline history
+
+Chat data moves through zip extract → `data/raw/` → ingest → `messages.jsonl` →
+SFT / history UI / Colab. That path was assembled across several Cursor agent
+sessions. For an artifact-by-artifact map (including the Downloads `.ps1`
+helpers), see [docs/data-pipeline-artifacts.md](docs/data-pipeline-artifacts.md).
 
 ## Group-aware style
 
