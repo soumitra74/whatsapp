@@ -7,11 +7,11 @@
     <link rel="stylesheet" href="/static/styles.css" />
   </head>
   <body>
+    <nav class="site-nav site-nav--sticky" aria-label="Primary">
+      <a href="/">Playground</a>
+      <a href="/history">History</a>
+    </nav>
     <header class="page-header">
-      <nav class="site-nav" aria-label="Primary">
-        <a href="/">Playground</a>
-        <a href="/history">History</a>
-      </nav>
       <p class="back-link"><a href="/history">← Calendar</a></p>
       <h1 id="day-title">{{ day }}</h1>
       <p class="tagline">Your active days; open a day for messages (±N context, or all chats when N=0).</p>
