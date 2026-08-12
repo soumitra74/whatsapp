@@ -456,6 +456,10 @@ a.contrib-cell:hover {
   line-height: 1.45;
 }
 
+.msg-bubble .msg-text + .msg-text {
+  margin-top: 0.35rem;
+}
+
 .scroll-sentinel {
   text-align: center;
   padding: 1.25rem 0;

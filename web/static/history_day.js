@@ -92,6 +92,39 @@
     return el;
   }
 
+  /** HH:MM from an ISO timestamp (ignore seconds). */
+  function minuteKey(timestamp) {
+    return (timestamp || "").slice(0, 16);
+  }
+
+  /**
+   * Merge consecutive messages from the same sender that share the same
+   * hour:minute into one card.
+   */
+  function groupConsecutiveMessages(messages) {
+    const groups = [];
+    for (const msg of messages || []) {
+      const minute = minuteKey(msg.timestamp);
+      const last = groups[groups.length - 1];
+      if (last && last.speaker === msg.speaker && last.minute === minute) {
+        last.texts.push(msg.text);
+        continue;
+      }
+      groups.push({
+        speaker: msg.speaker,
+        minute,
+        time: minute.slice(11, 16),
+        is_me: Boolean(msg.is_me),
+        subgroup_id: msg.subgroup_id,
+        subgroup_label: msg.subgroup_label,
+        chat_label: msg.chat_label,
+        chat_id: msg.chat_id,
+        texts: [msg.text],
+      });
+    }
+    return groups;
+  }
+
   function renderDaySection(data) {
     const section = document.createElement("section");
     section.className = "day-section";
@@ -122,40 +155,42 @@
       hourLabel.textContent = formatHour(block.hour);
       hourEl.appendChild(hourLabel);
 
-      block.messages.forEach((msg) => {
+      groupConsecutiveMessages(block.messages).forEach((group) => {
         const bubble = document.createElement("article");
-        bubble.className = "msg-bubble" + (msg.is_me ? " me" : "");
+        bubble.className = "msg-bubble" + (group.is_me ? " me" : "");
 
-        const subgroupKey = msg.subgroup_id || msg.chat_label || msg.chat_id || "";
+        const subgroupKey = group.subgroup_id || group.chat_label || group.chat_id || "";
         const showTag = Boolean(subgroupKey) && subgroupKey !== prevSubgroup;
         prevSubgroup = subgroupKey;
 
         const meta = document.createElement("div");
         meta.className = "msg-meta";
-        const time = (msg.timestamp || "").slice(11, 16);
 
         const speakerSpan = document.createElement("span");
-        speakerSpan.textContent = msg.speaker;
+        speakerSpan.textContent = group.speaker;
         meta.appendChild(speakerSpan);
 
         if (showTag) {
           meta.appendChild(document.createTextNode(" · "));
           const tag = document.createElement("span");
           tag.className = "subgroup-tag";
-          if (msg.subgroup_id) {
-            tag.dataset.subgroup = msg.subgroup_id;
+          if (group.subgroup_id) {
+            tag.dataset.subgroup = group.subgroup_id;
           }
-          tag.textContent = msg.subgroup_label || msg.chat_label || msg.chat_id;
+          tag.textContent = group.subgroup_label || group.chat_label || group.chat_id;
           meta.appendChild(tag);
         }
 
-        meta.appendChild(document.createTextNode(` · ${time}`));
-
-        const body = document.createElement("pre");
-        body.className = "msg-text";
-        body.textContent = msg.text;
+        meta.appendChild(document.createTextNode(` · ${group.time}`));
         bubble.appendChild(meta);
-        bubble.appendChild(body);
+
+        group.texts.forEach((text) => {
+          const body = document.createElement("pre");
+          body.className = "msg-text";
+          body.textContent = text;
+          bubble.appendChild(body);
+        });
+
         hourEl.appendChild(bubble);
       });
 
