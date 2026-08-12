@@ -123,7 +123,10 @@
       }
       const data = await res.json();
       const years = data.years || [];
-      metaEl.textContent = `${data.active_day_count || 0} active days · context ±${data.context_n}`;
+      metaEl.textContent =
+        data.context_n === 0
+          ? `${data.active_day_count || 0} active days · day view: all chats`
+          : `${data.active_day_count || 0} active days · context ±${data.context_n}`;
       renderChips(years);
       calendarEl.innerHTML = "";
       years.forEach((year) => {

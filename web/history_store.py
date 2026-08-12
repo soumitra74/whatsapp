@@ -132,6 +132,7 @@ class HistoryStore:
         self.context_n = max(0, int(context_n))
         self._day_counts: dict[str, int] = {}
         self._day_my_indices: dict[str, list[int]] = {}
+        self._day_all_indices: dict[str, list[int]] = {}
         self._active_days: list[str] = []
         self._thread_indices: dict[tuple[str, str | None], list[int]] = {}
         self._index_in_thread: dict[int, int] = {}
@@ -186,9 +187,11 @@ class HistoryStore:
     def _rebuild_indexes(self) -> None:
         counts: dict[str, int] = {}
         by_day: dict[str, list[int]] = {}
+        all_by_day: dict[str, list[int]] = {}
         by_thread: dict[tuple[str, str | None], list[int]] = {}
         index_in_thread: dict[int, int] = {}
         for msg in self.messages:
+            all_by_day.setdefault(msg.day, []).append(msg.index)
             thread_key = (msg.chat_id, msg.export_id)
             pos = len(by_thread.setdefault(thread_key, []))
             by_thread[thread_key].append(msg.index)
@@ -199,6 +202,7 @@ class HistoryStore:
             by_day.setdefault(msg.day, []).append(msg.index)
         self._day_counts = counts
         self._day_my_indices = by_day
+        self._day_all_indices = all_by_day
         self._active_days = sorted(by_day.keys())
         self._thread_indices = by_thread
         self._index_in_thread = index_in_thread
@@ -237,31 +241,35 @@ class HistoryStore:
     def day_view(self, day: str) -> dict[str, Any] | None:
         if day not in self._day_my_indices:
             return None
-        my_indices = self._day_my_indices[day]
         n = self.context_n
 
-        # ±N within the same (chat_id, export_id) thread only, and only messages
-        # from this calendar day — avoids cross-chat bleed and day-section dupes.
-        selected_indices: set[int] = set()
-        thread_ranges: dict[tuple[str, str | None], list[tuple[int, int]]] = {}
-        for i in my_indices:
-            msg = self.messages[i]
-            thread_key = (msg.chat_id, msg.export_id)
-            thread = self._thread_indices.get(thread_key) or [i]
-            pos = self._index_in_thread.get(i, 0)
-            start = max(0, pos - n)
-            end = min(len(thread) - 1, pos + n)
-            thread_ranges.setdefault(thread_key, []).append((start, end))
+        if n == 0:
+            # Full transcript for the day across all chats; ribbon stays me-only.
+            selected = [self.messages[i] for i in self._day_all_indices.get(day, [])]
+        else:
+            # ±N within the same (chat_id, export_id) thread only, and only messages
+            # from this calendar day — avoids cross-chat bleed and day-section dupes.
+            my_indices = self._day_my_indices[day]
+            selected_indices: set[int] = set()
+            thread_ranges: dict[tuple[str, str | None], list[tuple[int, int]]] = {}
+            for i in my_indices:
+                msg = self.messages[i]
+                thread_key = (msg.chat_id, msg.export_id)
+                thread = self._thread_indices.get(thread_key) or [i]
+                pos = self._index_in_thread.get(i, 0)
+                start = max(0, pos - n)
+                end = min(len(thread) - 1, pos + n)
+                thread_ranges.setdefault(thread_key, []).append((start, end))
 
-        for thread_key, ranges in thread_ranges.items():
-            thread = self._thread_indices.get(thread_key) or []
-            for start, end in _merge_ranges(ranges):
-                for t_pos in range(start, end + 1):
-                    idx = thread[t_pos]
-                    if self.messages[idx].day == day:
-                        selected_indices.add(idx)
+            for thread_key, ranges in thread_ranges.items():
+                thread = self._thread_indices.get(thread_key) or []
+                for start, end in _merge_ranges(ranges):
+                    for t_pos in range(start, end + 1):
+                        idx = thread[t_pos]
+                        if self.messages[idx].day == day:
+                            selected_indices.add(idx)
 
-        selected = [self.messages[i] for i in sorted(selected_indices)]
+            selected = [self.messages[i] for i in sorted(selected_indices)]
 
         hours: dict[str, list[dict[str, Any]]] = {}
         for msg in selected:

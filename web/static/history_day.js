@@ -99,7 +99,9 @@
 
     const heading = document.createElement("h2");
     heading.className = "day-section-title";
-    heading.innerHTML = `${formatDayTitle(data.date)} <span class="hint">· ${data.count} of yours · ±${data.context_n}</span>`;
+    heading.innerHTML = `${formatDayTitle(data.date)} <span class="hint">· ${data.count} of yours · ${
+      data.context_n === 0 ? "all chats" : `±${data.context_n}`
+    }</span>`;
     section.appendChild(heading);
 
     if (!data.hours || !data.hours.length) {

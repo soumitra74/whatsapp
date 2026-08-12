@@ -94,7 +94,7 @@ Open http://127.0.0.1:8000 — playground at `/`, chat history calendar at `/his
 
 APIs: `GET /api/meta`, `POST /api/chat`, `GET /api/history/calendar`, `GET /api/history/day/{YYYY-MM-DD}`.
 
-History uses `data/processed/messages.jsonl` and `configs/speakers.yaml` (`me`). Tune surrounding context with `HISTORY_CONTEXT_N` in `.env` (default 5).
+History uses `data/processed/messages.jsonl` and `configs/speakers.yaml` (`me`). Tune surrounding context with `HISTORY_CONTEXT_N` in `.env` (default 5; `0` = all chats that day). The heatmap still counts only your messages.
 
 Rebuild the history corpus (all `history: true` chats):
 

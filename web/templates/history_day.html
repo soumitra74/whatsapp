@@ -14,7 +14,7 @@
       </nav>
       <p class="back-link"><a href="/history">← Calendar</a></p>
       <h1 id="day-title">{{ day }}</h1>
-      <p class="tagline">Your messages with surrounding context (±N). Scroll for adjacent days.</p>
+      <p class="tagline">Your active days; open a day for messages (±N context, or all chats when N=0).</p>
     </header>
 
     <main class="day-page">
@@ -27,6 +27,6 @@
     <script>
       window.__HISTORY_DAY__ = {{ day|tojson }};
     </script>
-    <script src="/static/history_day.js?v=3" defer></script>
+    <script src="/static/history_day.js?v=4" defer></script>
   </body>
 </html>

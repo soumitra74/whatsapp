@@ -100,6 +100,28 @@ def test_day_view_does_not_duplicate_other_active_days():
     assert "jan1-other" not in texts
 
 
+def test_day_view_context_zero_shows_all_chats_that_day():
+    """HISTORY_CONTEXT_N=0: full day dump of every chat; ribbon still counts only me."""
+    messages = [
+        _msg(0, "2020-01-05", 8, "Other", "other-chat", is_me=False, export_id="amra"),
+        _msg(1, "2020-01-05", 9, "Other", "before", is_me=False, export_id="ndp"),
+        _msg(2, "2020-01-05", 10, "Me", "mine", is_me=True, export_id="ndp"),
+        _msg(3, "2020-01-05", 11, "Other", "after", is_me=False, export_id="ndp"),
+        _msg(4, "2020-01-06", 10, "Other", "next-day-only", is_me=False, export_id="amra"),
+    ]
+    store = HistoryStore(messages, context_n=0)
+    view = store.day_view("2020-01-05")
+    assert view is not None
+    texts = [m["text"] for h in view["hours"] for m in h["messages"]]
+    assert texts == ["other-chat", "before", "mine", "after"]
+    assert view["context_n"] == 0
+    # Day with zero of my messages is still not browseable / not on the ribbon.
+    assert store.day_view("2020-01-06") is None
+    cal = store.calendar()
+    assert cal["days"]["2020-01-05"]["count"] == 1
+    assert "2020-01-06" not in cal["days"]
+
+
 def test_day_view_uses_subgroup_label_instead_of_chat():
     from web.history_store import SubgroupInfo
 
