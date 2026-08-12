@@ -7,7 +7,13 @@ from pathlib import Path
 
 import pytest
 
-from whatsapp_llm.ingest.filters import is_english_enough, is_oversized
+from whatsapp_llm.ingest.filters import (
+    filter_messages,
+    is_english_enough,
+    is_media_placeholder,
+    is_oversized,
+    normalize_message_text,
+)
 from whatsapp_llm.ingest.parser import parse_export
 
 
@@ -113,3 +119,42 @@ def test_skips_system_encryption_notice(tmp_path: Path):
     messages = parse_export(tmp_path / "buddies", apply_filters=False)
     assert len(messages) == 1
     assert messages[0].text == "Real message"
+
+
+def test_skips_deleted_and_edited_placeholders():
+    from datetime import datetime
+
+    from whatsapp_llm.common.types import Message
+
+    base = dict(
+        chat_id="buddies",
+        timestamp=datetime(2020, 1, 1, 10, 0, 0),
+        speaker="Alice",
+        media_path=None,
+        export_id="vs92",
+    )
+    messages = [
+        Message(text="You deleted this message.", **base),
+        Message(text="This message was deleted", **base),
+        Message(text="This message was edited", **base),
+        Message(text="Keep me <This message was edited>", **base),
+        Message(text="Keep me too", **base),
+    ]
+    kept = filter_messages(
+        messages,
+        drop_non_english=False,
+        skip_large_messages=False,
+    )
+    texts = [m.text for m in kept]
+    assert texts == ["Keep me", "Keep me too"]
+
+
+def test_normalize_strips_edited_suffix():
+    assert (
+        normalize_message_text("Hello there <This message was edited>")
+        == "Hello there"
+    )
+    assert is_media_placeholder("You deleted this message.")
+    assert is_media_placeholder("This message was deleted.")
+    assert is_media_placeholder("This message was edited")
+    assert not is_media_placeholder("Hello <This message was edited>")

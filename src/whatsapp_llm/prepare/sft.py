@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from whatsapp_llm.common.types import Message, SFTExample
-from whatsapp_llm.ingest.filters import is_media_placeholder
+from whatsapp_llm.ingest.filters import is_media_placeholder, normalize_message_text
 from whatsapp_llm.prepare.prompting import format_conditioned_prompt
 
 
@@ -42,7 +42,8 @@ def to_sft_examples(
                 continue
             if idx == 0:
                 continue
-            if is_media_placeholder(msg.text):
+            completion = normalize_message_text(msg.text)
+            if not completion or is_media_placeholder(completion):
                 continue
             start = max(0, idx - context_turns)
             prior = ordered[start:idx]
@@ -59,7 +60,7 @@ def to_sft_examples(
             examples.append(
                 SFTExample(
                     prompt=prompt,
-                    completion=msg.text.strip(),
+                    completion=completion,
                     metadata={
                         "chat_id": chat_id,
                         "export_id": export_id,
