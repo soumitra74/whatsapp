@@ -1,7 +1,7 @@
 # Map WhatsApp display names to roles for style fine-tuning / history.
 # Exact strings as they appear in exports (speaker field).
 #
-# buddies / friends / gaowallon / honey use "Soumitra Ghosh" and often "Soumitra".
+# buddies / friends use "Soumitra Ghosh" and often "Soumitra".
 # knio exports may use a phone number — add those strings here if enabling knio.
 
 me:

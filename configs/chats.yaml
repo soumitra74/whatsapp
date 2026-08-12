@@ -114,12 +114,7 @@ chats:
           - ssr_kolkata_group_-_2018
           - ssr_kolkata_group_1
 
-  # Top-level single-export chat (data/raw/gaowallon/_chat.txt).
-  gaowallon:
-    label: Gaowallon
-    train: false
-    history: true
-
+  # gaowallon: omitted from registry (top-level folder may still exist under data/raw/).
   # honey: omitted from corpus for now (do not ingest / register).
   # knio:
   #   label: KNIO
