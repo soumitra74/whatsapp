@@ -68,12 +68,44 @@ def test_day_view_merges_context_windows():
     assert all(m["chat_label"] == "Buddies" for h in view["hours"] for m in h["messages"])
 
 
+def test_day_view_context_stays_in_same_export():
+    """±N must not pull neighbors from other exports just because global indices abut."""
+    messages = [
+        _msg(0, "2020-01-05", 9, "Other", "wrong-chat", is_me=False, export_id="amra"),
+        _msg(1, "2020-01-05", 10, "Me", "anchor", is_me=True, export_id="ndp"),
+        _msg(2, "2020-01-05", 11, "Other", "reply", is_me=False, export_id="ndp"),
+    ]
+    store = HistoryStore(messages, chat_labels={"buddies": "Buddies"}, context_n=5)
+    view = store.day_view("2020-01-05")
+    assert view is not None
+    texts = [m["text"] for h in view["hours"] for m in h["messages"]]
+    assert texts == ["anchor", "reply"]
+    assert "wrong-chat" not in texts
+
+
+def test_day_view_does_not_duplicate_other_active_days():
+    """Messages that belong on another active day must not reappear as context."""
+    messages = [
+        _msg(0, "2020-01-01", 10, "Me", "jan1-me", is_me=True, export_id="ndp"),
+        _msg(1, "2020-01-01", 11, "Other", "jan1-other", is_me=False, export_id="ndp"),
+        _msg(2, "2020-01-05", 10, "Me", "jan5-me", is_me=True, export_id="ndp"),
+        _msg(3, "2020-01-05", 11, "Other", "jan5-other", is_me=False, export_id="ndp"),
+    ]
+    store = HistoryStore(messages, context_n=5)
+    view = store.day_view("2020-01-05")
+    assert view is not None
+    texts = [m["text"] for h in view["hours"] for m in h["messages"]]
+    assert texts == ["jan5-me", "jan5-other"]
+    assert "jan1-me" not in texts
+    assert "jan1-other" not in texts
+
+
 def test_day_view_uses_subgroup_label_instead_of_chat():
     from web.history_store import SubgroupInfo
 
     messages = [
         _msg(0, "2020-01-01", 10, "Me", "hi", is_me=True, export_id="vs92"),
-        _msg(1, "2020-01-01", 11, "Other", "yo", is_me=False, export_id="ndp-2019"),
+        _msg(1, "2020-01-01", 11, "Me", "yo", is_me=True, export_id="ndp-2019"),
     ]
     store = HistoryStore(
         messages,

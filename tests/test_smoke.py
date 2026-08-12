@@ -57,7 +57,7 @@ def test_load_chats_registry():
     assert isinstance(chats["chats"], dict)
     assert "honey" not in chats["chats"]
     assert training_chat_ids(chats) == {"buddies"}
-    assert history_chat_ids(chats) == {"buddies", "friends", "gaowallon"}
+    assert history_chat_ids(chats) == {"buddies", "friends"}
 
 
 def test_paths_from_root():

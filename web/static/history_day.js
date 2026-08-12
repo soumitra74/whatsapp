@@ -8,10 +8,13 @@
   const loaded = new Set();
   let oldestDate = null;
   let newestDate = null;
+  /** Next/prev *active* day cursors from the API (skip calendar gaps). */
+  let prevCursor = null;
+  let nextCursor = null;
   let loadingPrev = false;
   let loadingNext = false;
-  let hasPrev = true;
-  let hasNext = true;
+  let filling = false;
+  const ROOT_MARGIN_PX = 200;
 
   function showError(message) {
     errorEl.hidden = !message;
@@ -28,6 +31,15 @@
     });
   }
 
+  function formatDayShort(iso) {
+    const d = new Date(iso + "T12:00:00");
+    return d.toLocaleDateString(undefined, {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  }
+
   function formatHour(hourKey) {
     // hourKey: YYYY-MM-DDTHH:00
     const d = new Date(hourKey + ":00");
@@ -37,6 +49,47 @@
       hour: "2-digit",
       minute: "2-digit",
     });
+  }
+
+  function dayMs(iso) {
+    return new Date(iso + "T12:00:00").getTime();
+  }
+
+  function addDays(iso, n) {
+    const d = new Date(iso + "T12:00:00");
+    d.setDate(d.getDate() + n);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  /** Calendar days between two active dates (0 if adjacent). */
+  function gapDays(fromIso, toIso) {
+    const delta = Math.round((dayMs(toIso) - dayMs(fromIso)) / 86400000);
+    return Math.max(0, delta - 1);
+  }
+
+  function nearViewport(el) {
+    const rect = el.getBoundingClientRect();
+    const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    return rect.bottom >= -ROOT_MARGIN_PX && rect.top <= vh + ROOT_MARGIN_PX;
+  }
+
+  function nextFrame() {
+    return new Promise((resolve) => requestAnimationFrame(() => resolve()));
+  }
+
+  function renderGapMarker(fromDate, toDate) {
+    const gap = gapDays(fromDate, toDate);
+    if (gap <= 0) return null;
+    const el = document.createElement("p");
+    el.className = "day-gap hint";
+    el.textContent =
+      gap === 1
+        ? `No messages on ${formatDayShort(addDays(fromDate, 1))} — continuing to ${formatDayShort(toDate)}`
+        : `No messages for ${gap} days — continuing to ${formatDayShort(toDate)}`;
+    return el;
   }
 
   function renderDaySection(data) {
@@ -120,6 +173,41 @@
     return res.json();
   }
 
+  function updateSentinels() {
+    prevSentinel.textContent = prevCursor
+      ? `Loading ${formatDayShort(prevCursor)}…`
+      : "Beginning of history";
+    nextSentinel.textContent = nextCursor
+      ? `Loading ${formatDayShort(nextCursor)}…`
+      : "End of history";
+    prevSentinel.classList.toggle("done", !prevCursor);
+    nextSentinel.classList.toggle("done", !nextCursor);
+  }
+
+  /**
+   * Keep loading adjacent *active* days while sentinels stay on-screen.
+   * Uses API prev_date/next_date so calendar gaps (e.g. Nov 28 → Nov 30) are skipped.
+   */
+  async function fillWhileSentinelsVisible() {
+    if (filling) return;
+    filling = true;
+    try {
+      let guard = 0;
+      while (guard++ < 40) {
+        await nextFrame();
+        const wantPrev = Boolean(prevCursor) && !loadingPrev && nearViewport(prevSentinel);
+        const wantNext = Boolean(nextCursor) && !loadingNext && nearViewport(nextSentinel);
+        if (!wantPrev && !wantNext) return;
+        await Promise.all([
+          wantPrev ? loadPrev() : Promise.resolve(),
+          wantNext ? loadNext() : Promise.resolve(),
+        ]);
+      }
+    } finally {
+      filling = false;
+    }
+  }
+
   async function loadInitial(day) {
     showError("");
     try {
@@ -133,54 +221,53 @@
       loaded.add(data.date);
       oldestDate = data.date;
       newestDate = data.date;
-      hasPrev = Boolean(data.prev_date);
-      hasNext = Boolean(data.next_date);
+      prevCursor = data.prev_date || null;
+      nextCursor = data.next_date || null;
       titleEl.textContent = formatDayTitle(data.date);
       feedEl.appendChild(renderDaySection(data));
       updateSentinels();
-      // Update URL without reload when scrolling later
       history.replaceState({ day: data.date }, "", `/history/${data.date}`);
+      observer.observe(prevSentinel);
+      observer.observe(nextSentinel);
+      // Layout may not be ready in the same turn; settle then fill across gaps.
+      await nextFrame();
+      await nextFrame();
+      await fillWhileSentinelsVisible();
     } catch (err) {
       showError(err.message || String(err));
     }
   }
 
-  function updateSentinels() {
-    prevSentinel.textContent = hasPrev ? "Loading earlier…" : "Beginning of history";
-    nextSentinel.textContent = hasNext ? "Loading later…" : "End of history";
-    prevSentinel.classList.toggle("done", !hasPrev);
-    nextSentinel.classList.toggle("done", !hasNext);
-  }
-
   async function loadPrev() {
-    if (loadingPrev || !hasPrev || !oldestDate) return;
+    if (loadingPrev || !prevCursor || !oldestDate) return;
+    const target = prevCursor;
+    if (loaded.has(target)) {
+      prevCursor = null;
+      updateSentinels();
+      return;
+    }
     loadingPrev = true;
     try {
-      const current = await fetchDay(oldestDate);
-      const prev = current && current.prev_date;
-      if (!prev || loaded.has(prev)) {
-        hasPrev = false;
-        updateSentinels();
-        return;
-      }
-      const data = await fetchDay(prev);
+      const data = await fetchDay(target);
       if (!data) {
-        hasPrev = false;
+        // Active-day cursor pointed at a missing day — stop this direction.
+        prevCursor = null;
         updateSentinels();
         return;
       }
-      const prevScroll = feedEl.getBoundingClientRect().top;
-      const first = feedEl.firstChild;
+      const gap = renderGapMarker(data.date, oldestDate);
       const section = renderDaySection(data);
-      feedEl.insertBefore(section, first);
-      // Preserve scroll position after prepend
-      const delta = section.getBoundingClientRect().height;
+      const first = feedEl.firstChild;
+      if (gap) feedEl.insertBefore(gap, first);
+      feedEl.insertBefore(section, gap || first);
+      const delta =
+        section.getBoundingClientRect().height +
+        (gap ? gap.getBoundingClientRect().height : 0);
       window.scrollBy(0, delta);
       loaded.add(data.date);
       oldestDate = data.date;
-      hasPrev = Boolean(data.prev_date);
+      prevCursor = data.prev_date || null;
       updateSentinels();
-      void prevScroll;
     } catch (err) {
       showError(err.message || String(err));
     } finally {
@@ -189,26 +276,27 @@
   }
 
   async function loadNext() {
-    if (loadingNext || !hasNext || !newestDate) return;
+    if (loadingNext || !nextCursor || !newestDate) return;
+    const target = nextCursor;
+    if (loaded.has(target)) {
+      nextCursor = null;
+      updateSentinels();
+      return;
+    }
     loadingNext = true;
     try {
-      const current = await fetchDay(newestDate);
-      const next = current && current.next_date;
-      if (!next || loaded.has(next)) {
-        hasNext = false;
-        updateSentinels();
-        return;
-      }
-      const data = await fetchDay(next);
+      const data = await fetchDay(target);
       if (!data) {
-        hasNext = false;
+        nextCursor = null;
         updateSentinels();
         return;
       }
+      const gap = renderGapMarker(newestDate, data.date);
+      if (gap) feedEl.appendChild(gap);
       feedEl.appendChild(renderDaySection(data));
       loaded.add(data.date);
       newestDate = data.date;
-      hasNext = Boolean(data.next_date);
+      nextCursor = data.next_date || null;
       updateSentinels();
       history.replaceState({ day: data.date }, "", `/history/${data.date}`);
     } catch (err) {
@@ -220,17 +308,12 @@
 
   const observer = new IntersectionObserver(
     (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        if (entry.target === prevSentinel) loadPrev();
-        if (entry.target === nextSentinel) loadNext();
-      });
+      if (entries.some((entry) => entry.isIntersecting)) {
+        fillWhileSentinelsVisible();
+      }
     },
-    { rootMargin: "200px" }
+    { rootMargin: `${ROOT_MARGIN_PX}px` }
   );
-
-  observer.observe(prevSentinel);
-  observer.observe(nextSentinel);
 
   const initial = window.__HISTORY_DAY__;
   if (initial) loadInitial(initial);

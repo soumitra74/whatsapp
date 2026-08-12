@@ -464,3 +464,11 @@ a.contrib-cell:hover {
 .scroll-sentinel.done {
   opacity: 0.55;
 }
+
+.day-gap {
+  text-align: center;
+  margin: 0.25rem 0 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border-top: 1px dashed var(--border);
+  border-bottom: 1px dashed var(--border);
+}

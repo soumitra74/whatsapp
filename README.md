@@ -53,7 +53,7 @@ data/raw/work-team/
 3. List your display names under `me` in `configs/speakers.yaml`.
 4. Register each **chat_id** in `configs/chats.yaml` with:
    - `train: true` — LLM / style SFT + playground (currently **buddies** only)
-   - `history: true` — chat history calendar (buddies, friends, gaowallon; **honey** omitted)
+   - `history: true` — chat history calendar (buddies, friends; **honey** / **gaowallon** omitted)
 
 ## Group-aware style
 
@@ -95,6 +95,14 @@ Open http://127.0.0.1:8000 — playground at `/`, chat history calendar at `/his
 APIs: `GET /api/meta`, `POST /api/chat`, `GET /api/history/calendar`, `GET /api/history/day/{YYYY-MM-DD}`.
 
 History uses `data/processed/messages.jsonl` and `configs/speakers.yaml` (`me`). Tune surrounding context with `HISTORY_CONTEXT_N` in `.env` (default 5).
+
+Rebuild the history corpus (all `history: true` chats):
+
+```bash
+python scripts/ingest.py --history
+```
+
+Then restart uvicorn so the in-memory history index reloads.
 
 ## Evals
 
