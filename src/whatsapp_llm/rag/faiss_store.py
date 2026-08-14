@@ -61,6 +61,16 @@ class FaissVectorStore:
         if self._vectors is not None:
             np.save(self._vec_path, self._vectors)
 
+    def clear(self) -> None:
+        """Remove all vectors and on-disk index files."""
+        self._ids = []
+        self._metadatas = []
+        self._vectors = None
+        self._index = None
+        for path in (self._meta_path, self._vec_path):
+            if os.path.exists(path):
+                os.remove(path)
+
     def upsert(self, chunks: Sequence[Chunk], embeddings: Sequence[Sequence[float]]) -> None:
         embs = np.array(embeddings, dtype=np.float32)
         # normalize

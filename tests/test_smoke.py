@@ -73,14 +73,16 @@ def test_resolve_chat_label_uses_registry_or_fallback():
     assert resolve_chat_label("unknown-group", chats) == "unknown-group"
 
 
-def test_format_conditioned_prompt_includes_chat_label():
+def test_format_conditioned_prompt_includes_group_and_room():
     prompt = format_conditioned_prompt(
         chat_id="work-team",
         user_message="Can we ship Friday?",
         context="Alice: status?\nBob: almost done",
         chats_config={"chats": {"work-team": {"label": "Work team"}}},
+        export_id="standup",
     )
-    assert "Chat: Work team" in prompt
+    assert "Group: Work team" in prompt
+    assert "Room: standup" in prompt
     assert "Can we ship Friday?" in prompt
     assert "Alice: status?" in prompt
 
@@ -107,8 +109,7 @@ def test_discover_chat_exports_accepts_direct_chat_file(tmp_path: Path):
 
 
 def test_stubs_raise_not_implemented():
-    with pytest.raises(NotImplementedStageError):
-        to_chunks([])
+    assert to_chunks([]) == []
     with pytest.raises(NotImplementedStageError):
         train({"model": {"base_model_id": "TBD"}})
 

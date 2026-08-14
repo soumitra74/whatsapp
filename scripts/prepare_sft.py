@@ -1,44 +1,22 @@
 #!/usr/bin/env python3
-"""Prepare style SFT examples from data/processed/messages.jsonl."""
+"""Prepare style SFT examples from data/processed/messages_train.jsonl."""
 
 from __future__ import annotations
 
 import json
 import sys
-from datetime import datetime
 from pathlib import Path
 
 from whatsapp_llm.common.config import load_chats, load_config, load_speakers
+from whatsapp_llm.common.messages_io import load_train_messages
 from whatsapp_llm.common.paths import Paths
-from whatsapp_llm.common.types import Message
 from whatsapp_llm.prepare import to_sft_examples
-
-
-def _load_messages(path: Path) -> list[Message]:
-    messages: list[Message] = []
-    with path.open(encoding="utf-8") as fh:
-        for line in fh:
-            line = line.strip()
-            if not line:
-                continue
-            row = json.loads(line)
-            messages.append(
-                Message(
-                    chat_id=row["chat_id"],
-                    timestamp=datetime.fromisoformat(row["timestamp"]),
-                    speaker=row["speaker"],
-                    text=row["text"],
-                    media_path=row.get("media_path"),
-                    export_id=row.get("export_id"),
-                )
-            )
-    return messages
 
 
 def main(argv: list[str] | None = None) -> int:
     args = argv if argv is not None else sys.argv[1:]
     paths = Paths.discover()
-    messages_path = Path(args[0]) if args else paths.processed / "messages.jsonl"
+    messages_path = Path(args[0]) if args else paths.messages_train
     if not messages_path.is_file():
         print(f"messages file not found: {messages_path}", file=sys.stderr)
         return 2
@@ -50,11 +28,14 @@ def main(argv: list[str] | None = None) -> int:
     context_turns = int(style.get("context_turns", 8))
     prompt_template = style.get("prompt_template")
 
-    messages = _load_messages(messages_path)
+    train_rows = load_train_messages(messages_path)
+    messages = [msg for msg, _room in train_rows]
+    rooms = {(msg.chat_id, msg.export_id or "(direct)"): room for msg, room in train_rows}
     examples = to_sft_examples(
         messages,
         speakers=speakers,
         chats_config=chats,
+        rooms=rooms,
         prompt_template=prompt_template,
         context_turns=context_turns,
     )

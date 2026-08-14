@@ -46,9 +46,9 @@ def audit_sft_file(
                 n_media += 1
                 flags["media_placeholder"] = 1.0
                 ok = False
-            if "Chat:" not in prompt:
+            if "Group:" not in prompt:
                 n_missing_label += 1
-                flags["missing_chat_label"] = 1.0
+                flags["missing_group_label"] = 1.0
                 ok = False
             if completion and not is_english_enough(completion):
                 n_non_english += 1
@@ -75,7 +75,7 @@ def audit_sft_file(
         "n_examples": float(n),
         "pass_rate": sum(1 for r in results if r.passed) / denom,
         "media_placeholder_rate": n_media / denom,
-        "missing_chat_label_rate": n_missing_label / denom,
+        "missing_group_label_rate": n_missing_label / denom,
         "non_english_rate": n_non_english / denom,
         "oversized_rate": n_oversized / denom,
         "empty_completion_rate": n_empty / denom,

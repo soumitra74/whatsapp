@@ -95,7 +95,7 @@ def test_audit_sft_file(tmp_path: Path):
     path = tmp_path / "style.jsonl"
     rows = [
         {
-            "prompt": "Chat: Buddies\nRespond as me\n\nAlice: hi\n\nMe:",
+            "prompt": "Group: Buddies\nRoom: vs92\nRespond as me\n\nAlice: hi\n\nMe:",
             "completion": "hello there",
             "metadata": {"chat_id": "buddies", "export_id": "vs92"},
         },
@@ -110,4 +110,4 @@ def test_audit_sft_file(tmp_path: Path):
     assert report.suite == "corpus_sft"
     assert report.n_cases == 2
     assert report.metrics["media_placeholder_rate"] == 0.5
-    assert report.metrics["missing_chat_label_rate"] == 0.5
+    assert report.metrics["missing_group_label_rate"] == 0.5

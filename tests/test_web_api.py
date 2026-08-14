@@ -87,7 +87,7 @@ def test_history_calendar_and_day_api(tmp_path: Path, monkeypatch):
         encoding="utf-8",
     )
 
-    monkeypatch.setenv("MESSAGES_JSONL_PATH", str(messages))
+    monkeypatch.setenv("MESSAGES_HISTORY_JSONL_PATH", str(messages))
     monkeypatch.setenv("SPEAKERS_CONFIG_PATH", str(speakers))
     monkeypatch.setenv("CHATS_CONFIG_PATH", str(chats))
     monkeypatch.setenv("HISTORY_CONTEXT_N", "1")

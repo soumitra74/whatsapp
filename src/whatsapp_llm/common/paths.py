@@ -30,6 +30,18 @@ class Paths:
             chunks=processed / "chunks",
         )
 
+    @property
+    def messages_history(self) -> Path:
+        return self.processed / "messages_history.jsonl"
+
+    @property
+    def messages_rag(self) -> Path:
+        return self.processed / "messages_rag.jsonl"
+
+    @property
+    def messages_train(self) -> Path:
+        return self.processed / "messages_train.jsonl"
+
     @classmethod
     def discover(cls, start: Path | str | None = None) -> Paths:
         """Walk up from *start* (or this file) until `configs/default.yaml` is found."""

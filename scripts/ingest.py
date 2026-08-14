@@ -1,44 +1,38 @@
 #!/usr/bin/env python3
-"""Ingest WhatsApp exports → data/processed/messages.jsonl."""
+"""Ingest WhatsApp exports → processed message JSONL artifacts.
+
+Writes three files under ``data/processed/``:
+
+- ``messages_history.jsonl`` — global time order (history calendar)
+- ``messages_rag.jsonl`` — grouped per chat room (RAG indexing)
+- ``messages_train.jsonl`` — grouped per chat room with parent-group hints (SFT)
+"""
 
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
-from whatsapp_llm.common.config import history_chat_ids, load_chats, load_config
+from whatsapp_llm.common.config import (
+    corpus_chat_ids,
+    history_chat_ids,
+    load_chats,
+    load_config,
+    rag_chat_ids,
+    training_chat_ids,
+)
+from whatsapp_llm.common.messages_io import build_corpus_files, write_jsonl
 from whatsapp_llm.common.paths import Paths
 from whatsapp_llm.common.types import Message
 from whatsapp_llm.ingest import parse_export
 
 
-def _write_messages(path: Path, messages: list[Message]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as fh:
-        for msg in messages:
-            fh.write(
-                json.dumps(
-                    {
-                        "chat_id": msg.chat_id,
-                        "export_id": msg.export_id,
-                        "timestamp": msg.timestamp.isoformat(),
-                        "speaker": msg.speaker,
-                        "text": msg.text,
-                        "media_path": msg.media_path,
-                    },
-                    ensure_ascii=False,
-                )
-                + "\n"
-            )
-
-
 def _resolve_targets(args: list[str], *, paths: Paths) -> list[Path]:
-    if not args or args == ["--history"]:
+    if not args or args[0] in {"--all", "--history"}:
         chats = load_chats(paths.configs / "chats.yaml")
-        chat_ids = sorted(history_chat_ids(chats))
+        chat_ids = sorted(corpus_chat_ids(chats))
         if not chat_ids:
-            raise SystemExit("No history chats registered in configs/chats.yaml")
+            raise SystemExit("No chats registered in configs/chats.yaml")
         targets = []
         for chat_id in chat_ids:
             target = paths.raw / chat_id
@@ -55,16 +49,18 @@ def main(argv: list[str] | None = None) -> int:
     if args and args[0] in {"-h", "--help"}:
         print(
             "Usage:\n"
-            "  python scripts/ingest.py --history\n"
+            "  python scripts/ingest.py [--all|--history]\n"
             "  python scripts/ingest.py <chat_dir_or_chat.txt> [more...]\n"
             "\n"
-            "With no args (or --history), ingest all chats with history: true.",
+            "With no args (or --all/--history), ingest all registered corpus chats\n"
+            "and write messages_history.jsonl, messages_rag.jsonl, messages_train.jsonl.",
             file=sys.stderr,
         )
         return 2
 
     paths = Paths.discover()
     config = load_config(paths.configs / "default.yaml")
+    chats = load_chats(paths.configs / "chats.yaml")
     preprocess = dict(config.get("preprocess") or {})
     targets = _resolve_targets(args, paths=paths)
     if not targets:
@@ -77,10 +73,21 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {target}: {len(batch)} messages")
         messages.extend(batch)
 
-    messages.sort(key=lambda m: (m.timestamp, m.chat_id, m.export_id or "", m.speaker))
-    out_path = paths.processed / "messages.jsonl"
-    _write_messages(out_path, messages)
-    print(f"Wrote {len(messages)} messages -> {out_path}")
+    history_rows, rag_rows, train_rows = build_corpus_files(
+        messages,
+        chats_config=chats,
+        history_ids=history_chat_ids(chats),
+        rag_ids=rag_chat_ids(chats),
+        train_ids=training_chat_ids(chats),
+    )
+
+    write_jsonl(paths.messages_history, history_rows)
+    write_jsonl(paths.messages_rag, rag_rows)
+    write_jsonl(paths.messages_train, train_rows)
+
+    print(f"Wrote {len(history_rows)} messages -> {paths.messages_history}")
+    print(f"Wrote {len(rag_rows)} messages -> {paths.messages_rag}")
+    print(f"Wrote {len(train_rows)} messages -> {paths.messages_train}")
     return 0
 
 

@@ -5,8 +5,9 @@ from __future__ import annotations
 from typing import Any
 
 DEFAULT_PROMPT_TEMPLATE = (
-    "Chat: {chat_label}\n"
-    "Respond as me in this chat's style.\n"
+    "Group: {parent_label}\n"
+    "Room: {room_label}\n"
+    "Respond as me in this group's style.\n"
     "\n"
     "{context}\n"
     "\n"
@@ -14,9 +15,10 @@ DEFAULT_PROMPT_TEMPLATE = (
 )
 
 INFER_PROMPT_TEMPLATE = (
-    "Chat: {chat_label}\n"
+    "Group: {parent_label}\n"
+    "Room: {room_label}\n"
     "Mood: {mood}\n"
-    "Respond as me in this chat's style.\n"
+    "Respond as me in this group's style.\n"
     "\n"
     "{context}\n"
     "\n"
@@ -54,13 +56,14 @@ def format_conditioned_prompt(
     mood: str | None = None,
     chats_config: dict[str, Any] | None = None,
     prompt_template: str | None = None,
+    parent_label: str | None = None,
+    room_label: str | None = None,
+    export_id: str | None = None,
 ) -> str:
     """Build a group-conditioned prompt for SFT or inference.
 
-    The chat label is resolved from configs/chats.yaml (or falls back to chat_id).
-    When ``mood`` is set and no custom ``prompt_template`` is passed, the infer
-    template includes a ``Mood:`` line. Empty ``context`` is collapsed so it does
-    not leave noisy blank blocks.
+    Parent group (``parent_label``) carries style; ``room_label`` identifies the
+    chat room. Labels fall back to ``configs/chats.yaml`` when omitted.
     """
     if prompt_template is not None:
         template = prompt_template
@@ -69,9 +72,12 @@ def format_conditioned_prompt(
     else:
         template = DEFAULT_PROMPT_TEMPLATE
 
-    chat_label = resolve_chat_label(chat_id, chats_config)
+    resolved_parent = parent_label or resolve_chat_label(chat_id, chats_config)
+    resolved_room = room_label or export_id or chat_id
     values: dict[str, str] = {
-        "chat_label": chat_label,
+        "parent_label": resolved_parent,
+        "room_label": resolved_room,
+        "chat_label": resolved_parent,
         "context": context.strip(),
         "user_message": user_message.strip(),
     }

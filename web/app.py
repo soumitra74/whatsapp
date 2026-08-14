@@ -33,7 +33,7 @@ templates = Jinja2Templates(directory=str(WEB_DIR / "templates"))
 
 @app.on_event("startup")
 def _warm_history_store() -> None:
-    # Fail soft so playground still works if messages.jsonl is missing.
+    # Fail soft so playground still works if messages_history.jsonl is missing.
     try:
         get_history_store(project_root=PROJECT_ROOT, reload=True)
     except FileNotFoundError:
@@ -124,7 +124,7 @@ def history_calendar() -> dict[str, Any]:
     except FileNotFoundError as exc:
         raise HTTPException(
             status_code=503,
-            detail={"error": "messages.jsonl not found"},
+            detail={"error": "messages_history.jsonl not found"},
         ) from exc
 
 
@@ -137,7 +137,7 @@ def history_day(day: str) -> dict[str, Any]:
     except FileNotFoundError as exc:
         raise HTTPException(
             status_code=503,
-            detail={"error": "messages.jsonl not found"},
+            detail={"error": "messages_history.jsonl not found"},
         ) from exc
     if view is None:
         raise HTTPException(status_code=404, detail={"error": f"no messages for {day}"})

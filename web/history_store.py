@@ -31,7 +31,7 @@ class SubgroupInfo:
 
 
 def _parse_ts(raw: str) -> datetime:
-    # messages.jsonl uses ISO without timezone, e.g. 2017-05-17T09:57:53
+    # messages_history.jsonl uses ISO without timezone, e.g. 2017-05-17T09:57:53
     return datetime.fromisoformat(raw)
 
 
@@ -323,8 +323,9 @@ def get_history_store(*, project_root: Path, reload: bool = False) -> HistorySto
         return _STORE
 
     messages_path = Path(
-        os.environ.get("MESSAGES_JSONL_PATH")
-        or (project_root / "data" / "processed" / "messages.jsonl")
+        os.environ.get("MESSAGES_HISTORY_JSONL_PATH")
+        or os.environ.get("MESSAGES_JSONL_PATH")
+        or (project_root / "data" / "processed" / "messages_history.jsonl")
     )
     speakers_path = Path(
         os.environ.get("SPEAKERS_CONFIG_PATH")

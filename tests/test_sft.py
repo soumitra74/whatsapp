@@ -41,7 +41,8 @@ def test_to_sft_examples_builds_pairs_for_me_only():
     )
     assert len(examples) == 2
     assert examples[0].completion == "all good"
-    assert "Chat: Buddies" in examples[0].prompt
+    assert "Group: Buddies" in examples[0].prompt
+    assert "Room: vs92" in examples[0].prompt
     assert "Alice: hey" in examples[0].prompt
     assert "Bob: what's up" in examples[0].prompt
     assert "all good" not in examples[0].prompt  # completion not in prompt
