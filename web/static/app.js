@@ -169,7 +169,32 @@
   generateBtn.addEventListener("click", generate);
   copyBtn.addEventListener("click", copyReply);
 
+  function restorePlaygroundDraft() {
+    const RESTORE_KEY = "whatsapp-playground-restore";
+    const DRAFT_KEY = "whatsapp-playground-draft";
+    try {
+      if (sessionStorage.getItem(RESTORE_KEY) !== "1") return;
+      sessionStorage.removeItem(RESTORE_KEY);
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (draft.style_id) styleEl.value = draft.style_id;
+      if (draft.mood) moodEl.value = draft.mood;
+      if (typeof draft.extra_context === "string") extraEl.value = draft.extra_context;
+      if (typeof draft.chat_text === "string") chatEl.value = draft.chat_text;
+      if (typeof draft.reply === "string" && draft.reply) {
+        replyEl.textContent = draft.reply;
+        copyBtn.disabled = !draft.reply;
+      }
+    } catch {
+      /* ignore malformed drafts */
+    }
+  }
+
   loadMeta()
-    .then(renderHistory)
+    .then(() => {
+      restorePlaygroundDraft();
+      renderHistory();
+    })
     .catch((err) => showError(err.message || String(err)));
 })();

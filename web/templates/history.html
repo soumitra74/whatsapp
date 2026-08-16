@@ -7,10 +7,9 @@
     <link rel="stylesheet" href="/static/styles.css" />
   </head>
   <body>
-    <nav class="site-nav site-nav--sticky" aria-label="Primary">
-      <a href="/">Playground</a>
-      <a href="/history" aria-current="page">History</a>
-    </nav>
+    {% set current = "history" %}
+    {% set sticky = true %}
+    {% include "_site_nav.html" %}
     <header class="page-header">
       <h1>Chat history</h1>
       <p class="tagline">Your messages across chats — GitHub-style heatmap. Click a day for the hourly thread.</p>

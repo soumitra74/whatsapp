@@ -15,6 +15,13 @@
   let loadingNext = false;
   let filling = false;
   const ROOT_MARGIN_PX = 200;
+  const params = new URLSearchParams(window.location.search);
+  const highlightNeedle = (
+    window.__HIGHLIGHT_QUERY__ ||
+    params.get("q") ||
+    ""
+  ).trim();
+  const targetTs = (params.get("t") || "").trim();
 
   function showError(message) {
     errorEl.hidden = !message;
@@ -158,6 +165,7 @@
       groupConsecutiveMessages(block.messages).forEach((group) => {
         const bubble = document.createElement("article");
         bubble.className = "msg-bubble" + (group.is_me ? " me" : "");
+        bubble.dataset.minute = group.minute;
 
         const subgroupKey = group.subgroup_id || group.chat_label || group.chat_id || "";
         const showTag = Boolean(subgroupKey) && subgroupKey !== prevSubgroup;
@@ -187,7 +195,7 @@
         group.texts.forEach((text) => {
           const body = document.createElement("pre");
           body.className = "msg-text";
-          body.textContent = text;
+          body.appendChild(highlightQuery(text, highlightNeedle));
           bubble.appendChild(body);
         });
 
@@ -208,6 +216,32 @@
       throw new Error(body?.detail?.error || `HTTP ${res.status}`);
     }
     return res.json();
+  }
+
+  function dayUrl(day) {
+    const next = new URLSearchParams();
+    if (highlightNeedle) next.set("q", highlightNeedle);
+    if (targetTs && targetTs.slice(0, 10) === day) next.set("t", targetTs);
+    const qs = next.toString();
+    return `/history/${day}${qs ? `?${qs}` : ""}`;
+  }
+
+  function scrollToTarget() {
+    if (!targetTs && !highlightNeedle) return;
+    const minute = targetTs.slice(0, 16);
+    const bubbles = [...feedEl.querySelectorAll(".msg-bubble")];
+    let hit = null;
+    if (minute) {
+      hit =
+        bubbles.find((el) => el.dataset.minute === minute && el.querySelector("mark")) ||
+        bubbles.find((el) => el.dataset.minute === minute);
+    }
+    if (!hit) {
+      hit = feedEl.querySelector(".msg-bubble mark")?.closest(".msg-bubble");
+    }
+    if (!hit) return;
+    hit.classList.add("msg-bubble--target");
+    hit.scrollIntoView({ block: "center" });
   }
 
   function updateSentinels() {
@@ -263,13 +297,14 @@
       titleEl.textContent = formatDayTitle(data.date);
       feedEl.appendChild(renderDaySection(data));
       updateSentinels();
-      history.replaceState({ day: data.date }, "", `/history/${data.date}`);
+      history.replaceState({ day: data.date }, "", dayUrl(data.date));
       observer.observe(prevSentinel);
       observer.observe(nextSentinel);
       // Layout may not be ready in the same turn; settle then fill across gaps.
       await nextFrame();
       await nextFrame();
       await fillWhileSentinelsVisible();
+      scrollToTarget();
     } catch (err) {
       showError(err.message || String(err));
     }
@@ -335,7 +370,7 @@
       newestDate = data.date;
       nextCursor = data.next_date || null;
       updateSentinels();
-      history.replaceState({ day: data.date }, "", `/history/${data.date}`);
+      history.replaceState({ day: data.date }, "", dayUrl(data.date));
     } catch (err) {
       showError(err.message || String(err));
     } finally {

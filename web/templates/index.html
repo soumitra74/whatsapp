@@ -9,10 +9,8 @@
   </head>
   <body>
     <header class="page-header">
-      <nav class="site-nav" aria-label="Primary">
-        <a href="/" aria-current="page">Playground</a>
-        <a href="/history">History</a>
-      </nav>
+      {% set current = "playground" %}
+      {% include "_site_nav.html" %}
       <h1>Whatsapp Chat playground</h1>
       <p class="tagline">Test the WhatsApp-style Ollama model. Session history stays in the browser only.</p>
     </header>

@@ -1,0 +1,16 @@
+<nav class="site-nav{% if sticky %} site-nav--sticky{% endif %}" aria-label="Primary">
+  <a href="/" {% if current == "playground" %}aria-current="page"{% endif %}>Playground</a>
+  <a href="/history" {% if current == "history" %}aria-current="page"{% endif %}>History</a>
+  <form class="site-search" action="/search" method="get" role="search">
+    <input
+      type="search"
+      name="q"
+      placeholder="Search chats…"
+      aria-label="Search chats"
+      value="{{ query or request.query_params.get('q', '') }}"
+      autocomplete="off"
+    />
+    <button type="button" class="site-search-clear" aria-label="Clear search" title="Clear search">×</button>
+  </form>
+</nav>
+<script src="/static/nav_search.js" defer></script>

@@ -150,7 +150,7 @@ def test_day_view_uses_subgroup_label_instead_of_chat():
 def test_from_jsonl_resolves_subgroups(tmp_path: Path):
     path = tmp_path / "messages.jsonl"
     path.write_text(
-        '{"chat_id":"buddies","export_id":"gaonwallon-2019","timestamp":"2020-01-01T10:00:00","speaker":"Me","text":"hi","media_path":null}\n',
+        '{"chat_id":"buddies","export_id":"gaonwallon-2019","timestamp":"2020-01-01T10:00:00","speaker":"Me","text":"hi"}\n',
         encoding="utf-8",
     )
     store = HistoryStore.from_jsonl(
@@ -184,8 +184,8 @@ def test_from_jsonl_skips_non_history_chats(tmp_path: Path):
     path.write_text(
         "\n".join(
             [
-                '{"chat_id":"buddies","timestamp":"2020-01-01T10:00:00","speaker":"Me","text":"keep","media_path":null}',
-                '{"chat_id":"honey","timestamp":"2020-01-01T11:00:00","speaker":"Me","text":"skip","media_path":null}',
+                '{"chat_id":"buddies","timestamp":"2020-01-01T10:00:00","speaker":"Me","text":"keep"}',
+                '{"chat_id":"honey","timestamp":"2020-01-01T11:00:00","speaker":"Me","text":"skip"}',
             ]
         ),
         encoding="utf-8",
@@ -218,13 +218,45 @@ def test_day_view_neighbors_and_missing():
     assert store.day_view("2020-01-02") is None
 
 
+def test_search_case_insensitive_newest_first():
+    messages = [
+        _msg(0, "2020-01-01", 10, "Me", "hello Bengal", is_me=True),
+        _msg(1, "2020-01-02", 9, "Other", "BENGAL milk", is_me=False),
+        _msg(2, "2020-01-03", 9, "Me", "unrelated", is_me=True),
+    ]
+    store = HistoryStore(messages, chat_labels={"buddies": "Buddies"})
+    result = store.search("bengal")
+    assert result["query"] == "bengal"
+    assert result["total"] == 2
+    texts = [m["text"] for m in result["messages"]]
+    assert texts == ["BENGAL milk", "hello Bengal"]
+
+
+def test_search_empty_query_returns_nothing():
+    store = HistoryStore([_msg(0, "2020-01-01", 10, "Me", "hi", is_me=True)])
+    result = store.search("  ")
+    assert result["total"] == 0
+    assert result["messages"] == []
+
+
+def test_search_respects_limit_but_reports_total():
+    messages = [
+        _msg(i, "2020-01-01", i % 24, "Me", f"hit {i}", is_me=True) for i in range(5)
+    ]
+    store = HistoryStore(messages)
+    result = store.search("hit", limit=2)
+    assert result["total"] == 5
+    assert len(result["messages"]) == 2
+    assert result["messages"][0]["text"] == "hit 4"
+
+
 def test_from_jsonl(tmp_path: Path):
     path = tmp_path / "messages.jsonl"
     path.write_text(
         "\n".join(
             [
-                '{"chat_id":"buddies","timestamp":"2020-01-01T10:00:00","speaker":"Me","text":"hi","media_path":null}',
-                '{"chat_id":"buddies","timestamp":"2020-01-01T11:00:00","speaker":"Other","text":"hey","media_path":null}',
+                '{"chat_id":"buddies","timestamp":"2020-01-01T10:00:00","speaker":"Me","text":"hi"}',
+                '{"chat_id":"buddies","timestamp":"2020-01-01T11:00:00","speaker":"Other","text":"hey"}',
             ]
         ),
         encoding="utf-8",

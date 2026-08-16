@@ -108,8 +108,13 @@ def history_page(request: Request) -> Any:
 
 
 @app.get("/history/{day}", response_class=HTMLResponse)
-def history_day_page(request: Request, day: str) -> Any:
-    return templates.TemplateResponse(request, "history_day.html", {"day": day})
+def history_day_page(request: Request, day: str, q: str = "") -> Any:
+    return templates.TemplateResponse(request, "history_day.html", {"day": day, "query": q})
+
+
+@app.get("/search", response_class=HTMLResponse)
+def search_page(request: Request, q: str = "") -> Any:
+    return templates.TemplateResponse(request, "search.html", {"query": q})
 
 
 @app.get("/api/meta")
@@ -121,6 +126,18 @@ def meta() -> dict[str, Any]:
 def history_calendar() -> dict[str, Any]:
     try:
         return _store().calendar()
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"error": "messages_history.jsonl not found"},
+        ) from exc
+
+
+@app.get("/api/history/search")
+def history_search(q: str = "", limit: int = 100) -> dict[str, Any]:
+    capped = min(max(limit, 1), 200)
+    try:
+        return _store().search(q, limit=capped)
     except FileNotFoundError as exc:
         raise HTTPException(
             status_code=503,

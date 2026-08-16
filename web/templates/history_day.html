@@ -7,10 +7,9 @@
     <link rel="stylesheet" href="/static/styles.css" />
   </head>
   <body>
-    <nav class="site-nav site-nav--sticky" aria-label="Primary">
-      <a href="/">Playground</a>
-      <a href="/history">History</a>
-    </nav>
+    {% set current = "history" %}
+    {% set sticky = true %}
+    {% include "_site_nav.html" %}
     <header class="page-header">
       <p class="back-link"><a href="/history">← Calendar</a></p>
       <h1 id="day-title">{{ day }}</h1>
@@ -26,7 +25,9 @@
 
     <script>
       window.__HISTORY_DAY__ = {{ day|tojson }};
+      window.__HIGHLIGHT_QUERY__ = {{ query|tojson }};
     </script>
-    <script src="/static/history_day.js?v=5" defer></script>
+    <script src="/static/highlight.js" defer></script>
+    <script src="/static/history_day.js?v=6" defer></script>
   </body>
 </html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% if query %}Search · {{ query }}{% else %}Search{% endif %}</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    {% set sticky = true %}
+    {% include "_site_nav.html" %}
+    <header class="page-header">
+      <h1>Search</h1>
+      <p id="search-meta" class="tagline">
+        {% if query %}Results for “{{ query }}”{% else %}Type a query in the box above and press Enter.{% endif %}
+      </p>
+    </header>
+
+    <main class="history-page search-page">
+      <div id="search-results" class="search-results" aria-live="polite"></div>
+      <p id="search-error" class="error" hidden></p>
+    </main>
+
+    <script>
+      window.__SEARCH_QUERY__ = {{ query|tojson }};
+    </script>
+    <script src="/static/highlight.js" defer></script>
+    <script src="/static/search.js" defer></script>
+  </body>
+</html>

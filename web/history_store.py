@@ -228,6 +228,22 @@ class HistoryStore:
     def active_days(self) -> list[str]:
         return list(self._active_days)
 
+    def search(self, query: str, *, limit: int = 100) -> dict[str, Any]:
+        """Case-insensitive substring search; newest matches first."""
+        q = (query or "").strip()
+        limit = max(0, int(limit))
+        if not q:
+            return {"query": q, "total": 0, "limit": limit, "messages": []}
+        needle = q.lower()
+        matched = [m for m in self.messages if needle in m.text.lower()]
+        matched.reverse()
+        return {
+            "query": q,
+            "total": len(matched),
+            "limit": limit,
+            "messages": [self._serialize(m) for m in matched[:limit]],
+        }
+
     def neighbor_day(self, day: str, *, direction: str) -> str | None:
         if day not in self._day_my_indices:
             return None

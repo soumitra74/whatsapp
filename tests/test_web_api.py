@@ -65,6 +65,29 @@ def test_history_pages_ok():
     assert client.get("/history/2020-01-01").status_code == 200
 
 
+def test_nav_has_search_form():
+    for path in ("/", "/history", "/history/2020-01-01", "/search"):
+        r = client.get(path)
+        assert r.status_code == 200, path
+        assert 'action="/search"' in r.text
+        assert 'name="q"' in r.text
+        assert 'aria-label="Clear search"' in r.text
+        assert "/static/nav_search.js" in r.text
+
+
+def test_search_page_prefills_query():
+    r = client.get("/search", params={"q": "bengal milk"})
+    assert r.status_code == 200
+    assert 'value="bengal milk"' in r.text
+
+
+def test_history_day_exposes_highlight_query():
+    r = client.get("/history/2020-01-01", params={"q": "Koramangala"})
+    assert r.status_code == 200
+    assert "__HIGHLIGHT_QUERY__" in r.text
+    assert "Koramangala" in r.text
+
+
 def test_history_calendar_and_day_api(tmp_path: Path, monkeypatch):
     from web.history_store import reset_history_store
 
@@ -72,9 +95,9 @@ def test_history_calendar_and_day_api(tmp_path: Path, monkeypatch):
     messages.write_text(
         "\n".join(
             [
-                '{"chat_id":"buddies","timestamp":"2020-01-01T10:00:00","speaker":"Me","text":"hi","media_path":null}',
-                '{"chat_id":"buddies","timestamp":"2020-01-01T11:00:00","speaker":"Other","text":"hey","media_path":null}',
-                '{"chat_id":"buddies","timestamp":"2020-01-02T09:00:00","speaker":"Me","text":"later","media_path":null}',
+                '{"chat_id":"buddies","timestamp":"2020-01-01T10:00:00","speaker":"Me","text":"hi"}',
+                '{"chat_id":"buddies","timestamp":"2020-01-01T11:00:00","speaker":"Other","text":"hey"}',
+                '{"chat_id":"buddies","timestamp":"2020-01-02T09:00:00","speaker":"Me","text":"later"}',
             ]
         ),
         encoding="utf-8",
@@ -109,4 +132,15 @@ def test_history_calendar_and_day_api(tmp_path: Path, monkeypatch):
 
     missing = client.get("/api/history/day/1999-01-01")
     assert missing.status_code == 404
+
+    search = client.get("/api/history/search", params={"q": "hey"})
+    assert search.status_code == 200
+    payload = search.json()
+    assert payload["total"] == 1
+    assert payload["messages"][0]["text"] == "hey"
+    assert payload["messages"][0]["speaker"] == "Other"
+
+    empty = client.get("/api/history/search", params={"q": "  "})
+    assert empty.status_code == 200
+    assert empty.json()["total"] == 0
     reset_history_store()
